@@ -171,8 +171,55 @@
   .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
   .toast { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); background: var(--ink); color: #fff;
     padding: 10px 16px; border-radius: 999px; font-size: .88rem; z-index: 20; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); }
+  /* ---------- safety check, roles, settings, phone, documents ---------- */
+  .bubble .meta .ok { color: var(--ok); font-weight: 700; }
+  .bubble .meta .warn { color: #a45a00; font-weight: 700; }
+  .bubble.held { outline: 2px dashed #f3b37a; }
+  .bubble.cancelled { opacity: .55; }
+  .bubble.cancelled .msg { text-decoration: line-through; }
+  .bubble .status { font-size: .78rem; font-weight: 700; margin-top: 6px; color: #a45a00; }
+  .confirm { margin: 0 14px 14px; border-radius: 20px; padding: 14px 16px; background: #fff8f1;
+    border: 2px solid var(--saffron-2); box-shadow: 0 14px 34px -18px rgba(255,122,26,.7); animation: rise .2s ease-out; }
+  .confirm h3 { margin: 0 0 4px; font-size: 1rem; }
+  .confirm .lbl { font-size: .72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 10px; }
+  .confirm .rb { font-family: 'Noto Sans', sans-serif; font-size: 1.05rem; font-weight: 600; margin-top: 3px; }
+  .confirm .issues { margin: 8px 0 0; padding: 8px 12px; background: var(--alert-soft); color: var(--alert);
+    border-radius: 12px; font-size: .88rem; list-style: none; }
+  .confirm .btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .confirm .btns button { flex: 1; border: 0; border-radius: 14px; padding: 12px; font-weight: 800; font-size: .95rem; }
+  .confirm .yes { background: var(--ok); color: #fff; } .confirm .no { background: #fff; border: 1px solid var(--line) !important; }
+  .settings { display: grid; gap: 8px; font-size: .82rem; }
+  .settings label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.35;
+    background: rgba(255,255,255,.07); border-radius: 12px; padding: 8px 10px; }
+  .settings input { accent-color: var(--saffron); margin-top: 2px; }
+  .phone-panel { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); }
+  .phone-panel .linkrow { margin-top: 8px; }
+  .phone-panel select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.15);
+    padding: 10px; font-size: .85rem; border-radius: 12px; width: auto; max-width: 42%; }
+  .phone-panel input { min-width: 0; flex: 1.4; }
+  .phone-panel select option { color: var(--ink); }
+  .pin { margin-top: 10px; background: #fff; color: var(--ink); border-radius: 14px; padding: 12px; font-size: .88rem; }
+  .pin b.code { display: block; font-size: 1.7rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .tag { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.15); margin-left: 4px; }
+  .sheet-head { display: flex; align-items: center; gap: 10px; }
+  .sheet-head .x { margin-left: auto; border: 0; background: var(--bg); border-radius: 50%; width: 38px; height: 38px; font-size: 1rem; }
+  .tabs { display: flex; gap: 6px; margin: 14px 0 4px; overflow-x: auto; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 13px; font-size: .86rem;
+    font-weight: 700; white-space: nowrap; color: var(--ink); }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .med { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 10px; display: flex; gap: 12px; }
+  .med .pill { font-size: 1.5rem; }
+  .med b { font-size: 1.02rem; } .med .how { color: #4b4a63; font-size: .88rem; margin-top: 3px; line-height: 1.45; }
+  .warnbox { background: var(--alert-soft); color: var(--alert); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-size: .9rem; }
+  .warnbox ul { margin: 4px 0 0; padding-left: 18px; }
+  .patient-text { background: #fff4ec; border-radius: 16px; padding: 12px 14px; margin-top: 12px; font-family: 'Noto Sans', sans-serif; line-height: 1.55; }
+  .voice-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .voice-row audio { flex: 1; min-width: 220px; height: 40px; }
+  .sub { color: var(--muted); font-size: .8rem; margin-top: 6px; line-height: 1.45; }
+  .rec-list { margin: 10px 0; padding-left: 18px; line-height: 1.7; font-size: .9rem; }
   @media (max-width: 860px) {
     .topbar { padding: 10px 12px; } .brand-name { display: none; }
+    .settings { display: none; } body.doctor .settings { display: grid; }
     .body { padding: 0 10px 8px; gap: 10px; }
     .stage { padding: 10px; gap: 8px; border-radius: 20px; }
     .tiles { gap: 8px; }
@@ -206,6 +253,8 @@
       <select id="sLang"></select>
       <label class="field">The call is about</label>
       <div class="seg" id="sScenario"></div>
+      <div id="sRoleBox"><label class="field">You are the</label>
+      <div class="seg" id="sRole"></div></div>
       <label class="field">Your voice</label>
       <div class="seg" id="sVoice"></div>
       <button class="primary" id="startBtn" type="submit">📞 Start call</button>
@@ -228,6 +277,8 @@
       <input type="text" id="jName" placeholder="e.g. Dr. Meena" maxlength="40" autocomplete="name">
       <label class="field" for="jLang">You speak</label>
       <select id="jLang"></select>
+      <div id="jRoleBox" hidden><label class="field">You are the</label>
+      <div class="seg" id="jRole"></div></div>
       <label class="field">Your voice</label>
       <div class="seg" id="jVoice"></div>
       <button class="primary" id="joinBtn" type="submit">📞 Join call</button>
@@ -277,6 +328,26 @@
           <button class="ghost" id="copyBtn">Copy</button>
           <a class="ghost wa" id="waInvite" target="_blank" rel="noopener">WhatsApp</a>
         </div>
+        <div class="phone-panel" id="phonePanel" hidden>
+          <h3>No smartphone? Bring them in by phone</h3>
+          <p>Any phone works, even a basic one: no internet or app needed. They hear only the translation.</p>
+          <div class="linkrow">
+            <input id="dialNumber" placeholder="+91 98765 43210" inputmode="tel" autocomplete="tel">
+            <select id="dialLang" aria-label="Their language"></select>
+          </div>
+          <div class="linkrow">
+            <button class="ghost wa" id="dialBtn">📞 Call their phone</button>
+            <button class="ghost" id="pinBtn">🔢 They call in</button>
+          </div>
+          <div class="pin" id="pinBox" hidden></div>
+        </div>
+      </div>
+
+      <div class="settings" id="settings" hidden>
+        <label><input type="checkbox" id="confirmDoses" checked>
+          <span>💊 <b>Check doses before they're spoken.</b> You see what the patient will hear and tap Send.</span></label>
+        <label><input type="checkbox" id="voiceConsent">
+          <span>🧬 <b>Use my voice for the patient's medicine voice note</b> after the call.</span></label>
       </div>
 
       <div class="hint" id="howHint">
@@ -305,6 +376,7 @@
           Everything said on the call appears here, in both languages, with doses, dates and warnings
           highlighted in red.</div>
       </div>
+      <div class="confirm" id="confirmCard" hidden></div>
     </main>
   </div>
 
@@ -312,21 +384,44 @@
     <button class="ctl" id="muteBtn"><span class="round">🎙️</span><span>Mute</span></button>
     <button class="ctl" id="origBtn"><span class="round">🗣️</span><span>Their voice</span></button>
     <button class="ctl" id="phonesBtn"><span class="round">🎧</span><span>Earphones</span></button>
-    <button class="ctl" id="summaryBtn"><span class="round">📝</span><span>Summary</span></button>
+    <button class="ctl" id="summaryBtn"><span class="round">📋</span><span id="summaryLabel">Summary</span></button>
     <button class="ctl end" id="endBtn"><span class="round">📞</span><span>End</span></button>
   </nav>
 </section>
 
 <div class="sheet-bg" id="sheetBg" hidden>
   <div class="sheet">
-    <h2 id="sheetTitle">Call summary</h2>
-    <div class="fine" style="text-align:left;margin:0" id="sheetSub">In both languages. Only what was actually said.</div>
-    <div class="summary" id="summaryText">Writing the summary…</div>
-    <div class="row">
-      <a class="btn green" id="waSummary" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
-      <button class="btn" id="downloadBtn">⬇️ Transcript</button>
-      <span class="spacer"></span>
-      <button class="btn dark" id="sheetClose">Close</button>
+    <div class="sheet-head"><h2 id="sheetTitle">Call summary</h2><button class="x" id="sheetClose" aria-label="Close">✕</button></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="summary" class="on">📝 Summary</button>
+      <button data-tab="rx" data-medical>💊 Medicines</button>
+      <button data-tab="note" data-medical>🩺 Doctor's note</button>
+      <button data-tab="record" data-medical>📁 Health record</button>
+    </div>
+    <div class="tab" id="tab-summary">
+      <div class="fine" style="text-align:left;margin:6px 0 0">In both languages. Only what was actually said.</div>
+      <div class="summary" id="summaryText">Writing the summary…</div>
+      <div class="row">
+        <a class="btn green" id="waSummary" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
+        <button class="btn" id="downloadBtn">⬇️ Transcript</button>
+      </div>
+    </div>
+    <div class="tab" id="tab-rx" hidden><div id="rxBody"></div></div>
+    <div class="tab" id="tab-note" hidden>
+      <div class="fine" style="text-align:left;margin:6px 0 0">For the doctor's records, in English. Check it before you use it.</div>
+      <div class="summary" id="noteText"></div>
+      <div class="row">
+        <button class="btn" id="copyNote">📋 Copy</button>
+        <button class="btn" id="downloadNote">⬇️ Download</button>
+      </div>
+    </div>
+    <div class="tab" id="tab-record" hidden>
+      <p class="sub" style="font-size:.9rem;color:var(--ink)">The consultation as a <b>FHIR R4 document</b>, the
+        format India's Ayushman Bharat Digital Mission (ABDM) uses for health records. It holds:</p>
+      <ul class="rec-list" id="recList"></ul>
+      <div class="row"><a class="btn dark" id="fhirBtn">⬇️ Download health record (FHIR JSON)</a></div>
+      <p class="sub">A clinic system linked to ABDM can attach this to the patient's ABHA health ID, so the next
+        doctor sees what was prescribed, in English, whatever language the visit was in.</p>
     </div>
   </div>
 </div>
@@ -336,7 +431,17 @@
 <script>
 const NATIVE = { Hindi: "हिन्दी", Tamil: "தமிழ்", Telugu: "తెలుగు", Kannada: "ಕನ್ನಡ", Malayalam: "മലയാളം",
   Bengali: "বাংলা", Marathi: "मराठी", Gujarati: "ગુજરાતી", Punjabi: "ਪੰਜਾਬੀ", Odia: "ଓଡ଼ିଆ", Assamese: "অসমীয়া",
-  English: "English" };
+  English: "English", Urdu: "اردو", Nepali: "नेपाली", Konkani: "कोंकणी", Maithili: "मैथिली", Santali: "ᱥᱟᱱᱛᱟᱲᱤ",
+  Manipuri: "মৈতৈলোন্", Bodo: "बड़ो", Dogri: "डोगरी", Kashmiri: "کٲشُر", Sindhi: "سنڌي" };
+const ROLES = { patient: "🧑 Patient", doctor: "🩺 Doctor" };
+// Languages the server can speak; the rest are shown as text. Replaced by /api/languages when it loads.
+let VOICE = Object.fromEntries(Object.keys(NATIVE).slice(0, 12).map((l) => [l, true]));
+let PHONE = { enabled: false };
+const ready = fetch("/api/languages").then((r) => r.json()).then((d) => {
+  VOICE = Object.fromEntries(d.languages.map((l) => [l.name, l.voice]));
+  PHONE = d.phone || PHONE;
+  return d;
+}).catch(() => ({}));
 const SCENARIOS = { doctor: "🏥 Doctor", general: "💬 General", police: "🚓 Police", bank: "🏦 Bank", rent: "🏠 Renting", market: "🛒 Market" };
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -358,31 +463,40 @@ function seg(el, options, value, onChange) {
   }
 }
 
-function fillLangs(sel, value) {
-  sel.innerHTML = Object.keys(NATIVE).map((l) => `<option value="${l}">${esc(langLabel(l))}</option>`).join("");
-  sel.value = value;
+function fillLangs(sel, value, voiceOnly = false) {
+  const opt = (l) => `<option value="${l}">${esc(langLabel(l))}</option>`;
+  const spoken = Object.keys(VOICE).filter((l) => VOICE[l]);
+  const textOnly = Object.keys(VOICE).filter((l) => !VOICE[l]);
+  sel.innerHTML = spoken.map(opt).join("") + (voiceOnly || !textOnly.length ? "" :
+    `<optgroup label="Text only: translated on screen, no voice yet">${textOnly.map(opt).join("")}</optgroup>`);
+  sel.value = VOICE[value] !== undefined && (!voiceOnly || VOICE[value]) ? value : "Hindi";
 }
 
 // ---------- routing ----------
 const roomId = (location.pathname.match(/^\/c\/([\w-]+)/) || [])[1];
 const prefs = JSON.parse(localStorage.getItem("ekawaaz.prefs") || "{}");
-let me = { name: prefs.name || "", lang: prefs.lang || "Hindi", voice: prefs.voice || "male" };
+let me = { name: prefs.name || "", lang: prefs.lang || "Hindi", voice: prefs.voice || "male", role: prefs.role || "patient" };
 
-if (!roomId) showStart(); else if (sessionStorage.getItem("ekawaaz.host") === roomId) startCall(); else showJoin();
+ready.then(() => {
+  if (!roomId) showStart(); else if (sessionStorage.getItem("ekawaaz.host") === roomId) startCall(); else showJoin();
+});
 
 function showStart() {
   $("start").hidden = false;
   $("sName").value = me.name;
   fillLangs($("sLang"), me.lang);
   let scenario = "doctor";
-  seg($("sScenario"), SCENARIOS, scenario, (v) => (scenario = v));
+  seg($("sScenario"), SCENARIOS, scenario, (v) => { scenario = v; $("sRoleBox").hidden = v !== "doctor"; });
+  seg($("sRole"), ROLES, me.role in ROLES ? me.role : "patient", (v) => (me.role = v));
   seg($("sVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
-  fetch("/api/languages").then((r) => r.json()).then((d) => {
+  ready.then((d) => {
     if (d.face_to_face_url) { $("f2fLink").href = d.face_to_face_url; $("f2fLink").hidden = false; }
-  }).catch(() => {});
+  });
   $("startForm").onsubmit = async (e) => {
     e.preventDefault();
-    me.name = $("sName").value.trim() || "Patient"; me.lang = $("sLang").value;
+    if (scenario !== "doctor") me.role = "other";
+    me.name = $("sName").value.trim() || (me.role === "doctor" ? "Doctor" : me.role === "patient" ? "Patient" : "Me");
+    me.lang = $("sLang").value;
     $("startBtn").disabled = true;
     try {
       const r = await fetch("/api/rooms", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -405,15 +519,22 @@ async function showJoin() {
   $("jName").value = me.name;
   seg($("jVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
   let suggested = me.lang === "Hindi" ? "English" : me.lang;
+  let role = "other";
   try {
     const r = await fetch(`/api/rooms/${roomId}`);
     if (!r.ok) throw new Error((await r.json()).detail);
     const info = await r.json();
     const host = info.people[0];
+    if (info.scenario === "doctor") {
+      role = host?.role === "doctor" ? "patient" : "doctor";
+      $("jRoleBox").hidden = false;
+      seg($("jRole"), ROLES, role, (v) => (role = v));
+    }
     if (host) {
       $("inviteFrom").hidden = false;
+      const as = host.role === "doctor" || host.role === "patient" ? ` (${host.role})` : "";
       $("inviteFrom").innerHTML = `<div class="ava me" style="width:44px;height:44px;font-size:1rem">${esc(initials(host.name))}</div>
-        <div><b>${esc(host.name)}</b> is calling you<br><span class="native" style="color:var(--muted);font-size:.9rem">
+        <div><b>${esc(host.name)}</b>${esc(as)} is calling you<br><span class="native" style="color:var(--muted);font-size:.9rem">
         Speaks ${esc(langLabel(host.lang))} · ${esc(SCENARIOS[info.scenario] || "")}</span></div>`;
       if (suggested === host.lang) suggested = host.lang === "English" ? "Hindi" : "English";
     }
@@ -425,7 +546,9 @@ async function showJoin() {
   fillLangs($("jLang"), prefs.lang && prefs.lang !== me.lang ? prefs.lang : suggested);
   $("joinForm").onsubmit = async (e) => {
     e.preventDefault();
-    me.name = $("jName").value.trim() || "Doctor"; me.lang = $("jLang").value;
+    me.role = role;
+    me.name = $("jName").value.trim() || (role === "doctor" ? "Doctor" : role === "patient" ? "Patient" : "Guest");
+    me.lang = $("jLang").value;
     $("joinBtn").disabled = true;
     savePrefs();
     await enterCall(roomId);
@@ -503,7 +626,8 @@ function playPcm(kind, data) {
 }
 
 // ---------- connection ----------
-let ws, mySlot, scenario, people = {}, turns = [], startedAt, timerId, ended = false;
+let ws, mySlot, myRole, scenario, people = {}, turns = [], startedAt, timerId, ended = false;
+let confirmQueue = [], textOnlyShown = false, docs = null, wantDocs = false;
 
 async function enterCall(room) {
   $("start").hidden = true; $("join").hidden = true; $("call").hidden = false;
@@ -525,7 +649,7 @@ function connect(room) {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   ws = new WebSocket(`${proto}://${location.host}/ws/${room}`);
   ws.binaryType = "arraybuffer";
-  ws.onopen = () => ws.send(JSON.stringify({ name: me.name, lang: me.lang, voice: me.voice }));
+  ws.onopen = () => ws.send(JSON.stringify({ name: me.name, lang: me.lang, voice: me.voice, role: me.role }));
   ws.onmessage = (e) => {
     if (typeof e.data !== "string") {
       const kind = new Uint8Array(e.data, 0, 1)[0];
@@ -547,8 +671,36 @@ function handle(m) {
       mySlot = m.slot; scenario = m.scenario;
       $("scenarioChip").textContent = SCENARIOS[scenario] || scenario;
       people = Object.fromEntries(m.people.map((p) => [p.slot, p]));
+      myRole = people[mySlot]?.role || me.role;
+      document.body.classList.toggle("doctor", myRole === "doctor");
+      $("settings").hidden = myRole !== "doctor";
+      $("summaryLabel").textContent = scenario === "doctor" ? "Records" : "Summary";
+      applySettings(m);
       renderPeople();
       if (m.turns.length && !turns.length) m.turns.forEach((t) => { upsertTurn(t); });
+      break;
+    case "settings": applySettings(m); break;
+    case "confirm": confirmQueue.push(m); showConfirm(); break;
+    case "cancelled": {
+      const t = turns.find((x) => x.id === m.id);
+      if (t) upsertTurn({ ...m, status: "cancelled", cancelReason: m.reason });
+      confirmQueue = confirmQueue.filter((c) => c.id !== m.id); showConfirm();
+      break;
+    }
+    case "phone_invite":
+      $("pinBox").hidden = false;
+      $("pinBox").innerHTML = `Ask them to call <b>${esc(m.number)}</b> and type this code:
+        <b class="code">${esc(m.pin)}</b>They'll hear the call in ${esc(langLabel(m.lang))}. The code works once, for 30 minutes.`;
+      break;
+    case "dialing":
+      $("pinBox").hidden = false;
+      $("pinBox").innerHTML = `📞 Calling <b>${esc(m.number)}</b>… When they pick up they join this call.`;
+      break;
+    case "documents_pending": break;
+    case "documents":
+      // Open only for whoever asked; don't cover the other person's call.
+      if (wantDocs || !$("sheetBg").hidden) { wantDocs = false; showDocuments(m); }
+      else { docs = m; toast("📋 Call records are ready: tap Records to see them", 5000); }
       break;
     case "peer":
       people[m.person.slot] = m.person;
@@ -565,8 +717,18 @@ function handle(m) {
       }
       break;
     case "heard": upsertTurn({ id: m.id, slot: m.slot, original: m.original, src: m.src, pending: true }); break;
-    case "turn": upsertTurn(m); if (m.emergency) $("emergency").hidden = false; break;
+    case "turn":
+      upsertTurn(m); docs = null;
+      if (m.emergency) $("emergency").hidden = false;
+      if (m.status === "held" && m.slot !== mySlot) $("themState").textContent = "💊 Checking before you hear it…";
+      break;
     case "tts":
+      if (m.text_only) {
+        $("themState").textContent = "📝 Read the translation on screen";
+        if (!textOnlyShown) { textOnlyShown = true; toast(`There's no voice for ${me.lang} yet: translations appear on screen.`, 6000); }
+        break;
+      }
+      if (m.id === "repeat") break;
       if (m.on) $("themState").textContent = m.cloned ? "🔊 Speaking to you in your language" : "🔊 Speaking to you";
       else setTimeout(() => ($("themState").textContent = "🎙️ Listening"), Math.max(0, (nextTrans - ctx.currentTime) * 1000));
       break;
@@ -576,9 +738,7 @@ function handle(m) {
       if (m.slot === mySlot) toast("🧬 Your voice is ready: they now hear you in your own voice");
       renderPeople();
       break;
-    case "summary_pending": openSheet(); break;
-    case "summary": openSheet(m.text); break;
-    case "notice": toast(m.text); break;
+    case "notice": toast(m.text, 5000); break;
     case "error": ended = true; toast(m.text, 10000); $("liveChip").textContent = "Not connected"; break;
   }
 }
@@ -587,9 +747,13 @@ function renderPeople() {
   const them = people[mySlot === "a" ? "b" : "a"];
   const mine = people[mySlot];
   $("meCloned").hidden = !(mine && mine.cloned);
+  const tags = (p) => (p.role === "doctor" || p.role === "patient" ? ` · ${p.role}` : "") +
+    (p.kind === "phone" ? " · 📞 on the phone" : "") + (p.voice_out === false ? " · 📝 text only" : "");
+  if (mine) $("meLang").textContent = langLabel(mine.lang) + tags(mine);
   if (them) {
     $("themName").textContent = them.name; $("themAva").textContent = initials(them.name);
-    $("themLang").textContent = langLabel(them.lang); $("themCloned").hidden = !them.cloned;
+    $("themLang").textContent = langLabel(them.lang) + tags(them); $("themCloned").hidden = !them.cloned;
+    $("pinBox").hidden = true;
     if (/Waiting|Not joined/.test($("themState").textContent)) $("themState").textContent = "🎙️ Listening";
     $("waiting").hidden = true;
     $("liveChip").textContent = "Live";
@@ -599,7 +763,60 @@ function renderPeople() {
     $("themLang").textContent = "Not joined yet"; $("themState").textContent = "⏳ Waiting to join";
     $("waiting").hidden = false;
     $("liveChip").textContent = "Waiting";
+    if (PHONE.enabled && $("phonePanel").hidden) {
+      $("phonePanel").hidden = false;
+      fillLangs($("dialLang"), me.lang === "English" ? "Hindi" : me.lang === "Hindi" ? "Tamil" : "Hindi", true);
+    }
   }
+}
+
+function applySettings(m) {
+  if ("confirm_doses" in m) $("confirmDoses").checked = m.confirm_doses;
+  if (m.voice_consent) $("voiceConsent").checked = m.voice_consent.includes(mySlot);
+}
+$("confirmDoses").onchange = () => ws.send(JSON.stringify({ type: "settings", confirm_doses: $("confirmDoses").checked }));
+$("voiceConsent").onchange = () => {
+  ws.send(JSON.stringify({ type: "settings", voice_consent: $("voiceConsent").checked }));
+  if ($("voiceConsent").checked) toast("🧬 After the call, the patient's medicine instructions will be read out in your voice");
+};
+
+// ---------- phone ----------
+$("dialBtn").onclick = () => {
+  const number = $("dialNumber").value.replace(/[\s()-]/g, "");
+  if (!/^\+?\d{10,15}$/.test(number)) return toast("Enter their number with the country code, e.g. +91 98765 43210");
+  ws.send(JSON.stringify({ type: "dial", number: number.startsWith("+") ? number : `+91${number}`,
+    lang: $("dialLang").value, role: otherRole() }));
+};
+$("pinBtn").onclick = () => ws.send(JSON.stringify({ type: "phone_invite", lang: $("dialLang").value, role: otherRole() }));
+function otherRole() { return myRole === "doctor" ? "patient" : myRole === "patient" ? "doctor" : "other"; }
+
+// ---------- safety check: the speaker confirms before a doubtful or dose sentence is spoken ----------
+function showConfirm() {
+  const c = confirmQueue[0], card = $("confirmCard");
+  if (!c) { card.hidden = true; return; }
+  const t = turns.find((x) => x.id === c.id);
+  const dose = c.reason === "dose";
+  const them = people[mySlot === "a" ? "b" : "a"];
+  card.hidden = false;
+  card.innerHTML = `
+    <h3>${dose ? "💊 Check this before it's spoken" : "🤔 The translation may be wrong"}</h3>
+    <div class="sub" style="margin:0">${dose
+      ? `${esc(them?.name || "They")} will hear the translation once you tap Send.`
+      : c.unclear ? "Part of what you said wasn't clear. Check it, or say it again." : "The check found a difference between what you said and the translation."}</div>
+    <div class="lbl">You said</div><div class="rb">${esc(t?.original || "")}</div>
+    ${c.readback ? `<div class="lbl">The translation means (read back)</div><div class="rb">${esc(c.readback)}</div>` : ""}
+    ${(c.facts || []).length ? `<div class="facts">${c.facts.map((f) => `<span class="fact">⚠️ ${esc(f)}</span>`).join("")}</div>` : ""}
+    ${(c.issues || []).length ? `<ul class="issues">${c.issues.map((i) => `<li>⚠️ ${esc(i)}</li>`).join("")}</ul>` : ""}
+    <div class="btns">
+      <button class="yes" id="cfYes">✅ Correct, send it</button>
+      <button class="no" id="cfNo">🔁 Cancel, I'll say it again</button>
+    </div>`;
+  const answer = (ok) => {
+    ws.send(JSON.stringify({ type: "confirm", id: c.id, ok }));
+    confirmQueue.shift(); showConfirm();
+  };
+  $("cfYes").onclick = () => answer(true);
+  $("cfNo").onclick = () => answer(false);
 }
 
 function tick() {
@@ -628,15 +845,25 @@ function upsertTurn(t) {
     `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`).join("")}</div>` : "";
   const en = turn.english && turn.src !== "English" && turn.tgt !== "English" ? `<div class="en" data-en>🇬🇧 ${esc(turn.english)}</div>` : "";
   const pending = turn.pending ? `<div class="pending"><i></i><i></i><i></i></div>` : "";
-  el.className = `bubble ${mine ? "mine" : "them"}`;
+  const st = turn.status;
+  const check = turn.confirmed ? `<span class="ok">✓ confirmed by ${mine ? "you" : esc(who)}</span>`
+    : turn.checked ? `<span class="ok" title="Translated back and compared with what was said">✓ checked</span>` : "";
+  const textOnly = turn.voice_out === false && turn.translated ? `<span class="warn">📝 text only</span>` : "";
+  const status = st === "held" ? `<div class="status">${mine ? "⏸ Waiting for your OK below" : "⏳ Being checked before it's spoken…"}</div>`
+    : st === "cancelled" ? `<div class="status">${turn.cancelReason === "unsure" ? "✋ Not passed on: it may have been misheard, so they were asked to repeat it"
+      : "✋ Cancelled by the speaker: not passed on"}</div>` : "";
+  el.className = `bubble ${mine ? "mine" : "them"} ${st === "held" ? "held" : st === "cancelled" ? "cancelled" : ""}`;
   if (mine) {
-    el.innerHTML = `<div class="meta"><b>You</b> · ${esc(turn.src)} ${lat}</div>
+    el.innerHTML = `<div class="meta"><b>You</b> · ${esc(turn.src)} ${lat} ${check}</div>
       <div class="msg">${esc(turn.original)}</div>
-      ${turn.translated ? `<div class="orig">They heard: ${esc(turn.translated)}</div>` : pending}${en}${facts}`;
+      ${turn.translated ? `<div class="orig">${st === "held" || st === "cancelled" ? "Translation" : "They heard"}: ${esc(turn.translated)}</div>` : pending}${en}${facts}${status}`;
+  } else if (st === "held") {
+    el.innerHTML = `<div class="meta"><b>${esc(who)}</b> · ${esc(turn.src)}</div>
+      <div class="msg" style="opacity:.55">${esc(turn.original)}</div>${status}`;
   } else {
-    el.innerHTML = `<div class="meta"><b>${esc(who)}</b> · translated from ${esc(turn.src)} ${lat}</div>
+    el.innerHTML = `<div class="meta"><b>${esc(who)}</b> · translated from ${esc(turn.src)} ${lat} ${check} ${textOnly}</div>
       ${turn.translated ? `<div class="msg">${esc(turn.translated)}</div>` : `<div class="msg" style="opacity:.55">${esc(turn.original)}</div>`}
-      ${turn.translated ? `<div class="orig">${esc(turn.original)}</div>` : pending}${en}${facts}${actions}`;
+      ${turn.translated ? `<div class="orig">${esc(turn.original)}</div>` : pending}${en}${facts}${st === "cancelled" ? "" : actions}${status}`;
   }
   applyEnglish();
   $("msgs").scrollTop = $("msgs").scrollHeight;
@@ -674,8 +901,10 @@ $("phonesBtn").onclick = () => {
   toast(earphones ? "🎧 Earphones on: your mic stays open while translations play" : "Mic pauses while translations play");
 };
 $("summaryBtn").onclick = () => {
-  if (!turns.some((t) => t.translated)) return toast("Say something first: the summary covers what was said.");
-  ws.send(JSON.stringify({ type: "summary" })); openSheet();
+  if (!turns.some((t) => t.translated && t.status !== "cancelled")) return toast("Say something first: the summary covers what was said.");
+  if (docs) return showDocuments(docs);
+  wantDocs = true;
+  ws.send(JSON.stringify({ type: "documents" })); openSheet();
 };
 $("endBtn").onclick = () => {
   ended = true;
@@ -688,39 +917,159 @@ $("endBtn").onclick = () => {
   if (turns.some((t) => t.translated)) { connectForSummary(); } else { location.href = "/"; }
 };
 
+const currentRoom = () => roomId || location.pathname.split("/").pop();
+
 function connectForSummary() {
-  // The call socket is closed, so ask for the summary over a short-lived connection.
+  // The call socket is closed, so fetch the documents over plain HTTP.
+  docs = null;
   openSheet();
-  $("sheetTitle").textContent = "Call ended · summary";
-  fetch(`/api/rooms/${roomId || location.pathname.split("/").pop()}/summary`, { method: "POST" })
-    .then((r) => r.json()).then((d) => openSheet(d.summary || d.detail || "Couldn't write the summary."))
-    .catch(() => openSheet("Couldn't write the summary."));
+  fetch(`/api/rooms/${currentRoom()}/documents`, { method: "POST" })
+    .then((r) => r.json()).then((d) => showDocuments(d.detail ? { summary: d.detail } : d))
+    .catch(() => showDocuments({ summary: "Couldn't write the summary." }));
 }
 
-let lastSummary = "";
-function openSheet(text) {
+function openSheet() {
   $("sheetBg").hidden = false;
-  if (text) lastSummary = text;
-  $("summaryText").textContent = text || "Writing the summary in both languages…";
-  $("waSummary").href = `https://wa.me/?text=${encodeURIComponent(`Ek Awaaz call summary\n\n${lastSummary}`)}`;
-  $("waSummary").hidden = !text;
+  $("sheetTitle").textContent = ended ? "Call ended" : scenario === "doctor" ? "Consultation records" : "Call summary";
+  document.querySelectorAll("[data-medical]").forEach((b) => (b.hidden = scenario !== "doctor"));
+  if (!docs) {
+    $("summaryText").textContent = scenario === "doctor"
+      ? "Writing the summary, the medicine list and the doctor's note…" : "Writing the summary in both languages…";
+    $("waSummary").hidden = true;
+    $("rxBody").innerHTML = `<div class="summary">Reading the medicines from the conversation…</div>`;
+    $("noteText").textContent = "Writing the note…";
+  }
 }
+
+function showTab(name) {
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach((t) => (t.hidden = t.id !== `tab-${name}`));
+}
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+
+function showDocuments(d) {
+  docs = d;
+  openSheet();
+  $("summaryText").textContent = d.summary || "";
+  $("waSummary").href = `https://wa.me/?text=${encodeURIComponent(`Ek Awaaz call summary\n\n${d.summary || ""}`)}`;
+  $("waSummary").hidden = !d.summary;
+  $("noteText").textContent = d.note || "Nothing to note.";
+  renderPrescription(d.prescription, d.doctor_voice);
+  const rx = d.prescription || {};
+  $("recList").innerHTML = [
+    "<li>The patient and the doctor, with the languages they spoke</li>",
+    `<li>${(rx.medicines || []).length} medicine${(rx.medicines || []).length === 1 ? "" : "s"} as structured prescriptions (MedicationRequest)</li>`,
+    "<li>The clinical note, and the instructions given to the patient in their language</li>",
+  ].join("");
+  $("fhirBtn").href = `/api/rooms/${currentRoom()}/fhir`;
+  $("fhirBtn").setAttribute("download", "consultation-fhir.json");
+}
+
+// When to remind: from what was said ("morning and night"), else spread over the day.
+function reminderTimes(m) {
+  const w = (m.when || "").toLowerCase(), hours = [];
+  if (/morning|breakfast|subah/.test(w)) hours.push(8);
+  if (/afternoon|lunch|noon|dopahar/.test(w)) hours.push(14);
+  if (/evening|shaam/.test(w)) hours.push(18);
+  if (/night|bed|dinner|raat/.test(w)) hours.push(21);
+  if (hours.length && (!m.times_per_day || hours.length === m.times_per_day)) return hours;
+  return { 1: [8], 2: [8, 20], 3: [8, 14, 20], 4: [8, 12, 16, 20] }[m.times_per_day] || (hours.length ? hours : null);
+}
+
+function icsFor(meds) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const fold = (s) => s.replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ek Awaaz//Call//EN", "CALSCALE:GREGORIAN"];
+  meds.forEach((m, i) => (reminderTimes(m) || []).forEach((h) => {
+    const start = new Date(); start.setHours(h, 0, 0, 0);
+    if (start < new Date()) start.setDate(start.getDate() + 1);
+    const dt = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}T${pad(h)}0000`;
+    const how = [m.dose, m.food, m.notes].filter(Boolean).join(", ");
+    lines.push("BEGIN:VEVENT", `UID:${stamp}-${i}-${h}@ekawaaz`, `DTSTAMP:${stamp}`, `DTSTART:${dt}`, "DURATION:PT10M",
+      `RRULE:FREQ=DAILY;COUNT=${m.days || 7}`, `SUMMARY:${fold(`💊 ${m.name}${m.dose ? " " + m.dose : ""}`)}`,
+      `DESCRIPTION:${fold(how || "Take your medicine")}`,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", `DESCRIPTION:${fold(`Time for ${m.name}`)}`, "END:VALARM", "END:VEVENT");
+  }));
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+
+function renderPrescription(rx, doctorVoice) {
+  const box = $("rxBody");
+  if (!rx || !(rx.medicines || []).length && !rx.patient_text) {
+    box.innerHTML = `<div class="summary">No medicines or instructions were given on this call.</div>`;
+    return;
+  }
+  const meds = rx.medicines || [];
+  const doctor = Object.values(people).find((p) => p.role === "doctor");
+  const card = (m) => {
+    const parts = [m.times_per_day ? `${m.times_per_day}× a day` : "", m.when, m.food, m.days ? `for ${m.days} days` : ""].filter(Boolean);
+    return `<div class="med"><div class="pill">💊</div><div><b>${esc(m.name)}</b> ${esc(m.dose)}
+      <div class="how">${esc(parts.join(" · ") || "Timing not said: ask the doctor")}${m.notes ? `<br>${esc(m.notes)}` : ""}</div></div></div>`;
+  };
+  const remindable = meds.filter((m) => reminderTimes(m));
+  const voice = VOICE[rx.patient_lang];
+  box.innerHTML = `
+    ${meds.map(card).join("")}
+    ${(rx.warnings || []).length ? `<div class="warnbox"><b>⚠️ Warnings</b><ul>${rx.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+    ${rx.follow_up ? `<div class="med"><div class="pill">📅</div><div><b>Follow-up</b><div class="how">${esc(rx.follow_up)}</div></div></div>` : ""}
+    ${rx.patient_text ? `<div class="lbl" style="font-size:.72rem;font-weight:800;color:var(--muted);margin-top:14px;text-transform:uppercase;letter-spacing:.06em">
+      For the patient, in ${esc(rx.patient_lang)}</div><div class="patient-text">${esc(rx.patient_text)}</div>` : ""}
+    ${rx.patient_text && voice ? `<div class="voice-row">
+      <audio controls preload="none" src="/api/rooms/${currentRoom()}/voice-note"></audio>
+      <button class="btn green" id="shareVoice">📲 Send voice note</button></div>
+      <div class="sub">${doctorVoice ? `🧬 Read out in ${esc(doctor?.name || "the doctor")}'s own voice, with their consent.` :
+        "Read out in a standard voice. The doctor can turn on “Use my voice” during the call to send it in theirs."}
+      A voice note helps patients who can't read.</div>` : ""}
+    <div class="row" style="margin-top:14px">
+      ${remindable.length ? `<button class="btn dark" id="icsBtn">⏰ Add medicine reminders</button>` : ""}
+      <a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(
+        "Medicines from today's consultation\n\n" + meds.map((m) => `💊 ${m.name} ${m.dose} · ${[m.times_per_day ? m.times_per_day + "× a day" : "", m.when, m.food, m.days ? m.days + " days" : ""].filter(Boolean).join(" · ")}`).join("\n")
+        + (rx.warnings?.length ? `\n\n⚠️ ${rx.warnings.join("\n⚠️ ")}` : "") + (rx.follow_up ? `\n\n📅 ${rx.follow_up}` : "")
+        + (rx.patient_text ? `\n\n${rx.patient_text}` : ""))}">📲 Send list on WhatsApp</a>
+    </div>
+    ${remindable.length ? `<div class="sub">Reminders go into the phone's calendar, at the times the doctor said
+      ${meds.some((m) => !m.days) ? "(for 7 days where no duration was given)" : ""}.</div>` : ""}`;
+  if ($("icsBtn")) $("icsBtn").onclick = () =>
+    download("medicine-reminders.ics", new Blob([icsFor(remindable)], { type: "text/calendar;charset=utf-8" }));
+  if ($("shareVoice")) $("shareVoice").onclick = async () => {
+    $("shareVoice").disabled = true;
+    try {
+      const r = await fetch(`/api/rooms/${currentRoom()}/voice-note`);
+      if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+      const file = new File([await r.blob()], "medicine-instructions.wav", { type: "audio/wav" });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "Medicine instructions" });
+      else { download(file.name, file); toast("Saved. Attach it in WhatsApp to send it to the patient."); }
+    } catch (err) { if (err.name !== "AbortError") toast(`Couldn't make the voice note: ${err.message}`); }
+    $("shareVoice").disabled = false;
+  };
+}
+
+$("copyNote").onclick = async () => {
+  try { await navigator.clipboard.writeText($("noteText").textContent); toast("Note copied"); } catch {}
+};
+$("downloadNote").onclick = () => download(`consultation-note-${new Date().toISOString().slice(0, 10)}.txt`,
+  new Blob([$("noteText").textContent], { type: "text/plain;charset=utf-8" }));
 $("sheetClose").onclick = () => { $("sheetBg").hidden = true; if (ended) location.href = "/"; };
 
 $("downloadBtn").onclick = () => {
   const lines = [`Ek Awaaz call · ${new Date().toLocaleString()} · ${SCENARIOS[scenario] || ""}`, ""];
-  for (const t of turns) {
+  for (const t of turns.filter((x) => x.status !== "cancelled")) {
     lines.push(`${people[t.slot]?.name || t.slot.toUpperCase()} (${t.src}): ${t.original}`);
     if (t.translated) lines.push(`  → ${t.tgt}: ${t.translated}`);
     if (t.english && t.src !== "English") lines.push(`  → English: ${t.english}`);
     if (t.facts?.length) lines.push(`  ⚠️ ${t.facts.join(" · ")}`);
     lines.push("");
   }
-  if (lastSummary) lines.push("Summary", lastSummary);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
-  a.download = `ek-awaaz-call-${new Date().toISOString().slice(0, 10)}.txt`;
-  a.click();
+  if (docs?.summary) lines.push("Summary", docs.summary);
+  download(`ek-awaaz-call-${new Date().toISOString().slice(0, 10)}.txt`,
+    new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
 };
 
 $("copyBtn").onclick = async () => {

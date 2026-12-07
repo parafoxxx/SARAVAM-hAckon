@@ -37,7 +37,19 @@ Supports 12 languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marath
 
 [call/](call/) turns Ek Awaaz into a phone-style call: a patient starts a call and sends the link to a
 doctor, both just talk, and each hears the other in their own language about 2 seconds after a pause.
-It uses streaming speech-to-text, translation and streaming voice cloning. See [call/README.md](call/README.md).
+It uses streaming speech-to-text, translation and streaming voice cloning. On top of that, it's built for
+clinical use:
+
+- 🛡️ **Safety check before it's spoken:** sentences with doses or numbers are translated back and compared
+  with what was said; the speaker confirms or says it again. A doctor's doses wait for the doctor's OK.
+- 🤔 **"Please say that again" instead of guessing** when the speech looks misheard.
+- ☎️ **Any phone:** the doctor's screen can call a patient's basic phone, or the patient dials in with a
+  code (Twilio).
+- 💊 **After the call:** medicine cards, calendar reminders, a voice note in the patient's language (in the
+  doctor's own voice, with consent), a clinical note for the doctor, and a FHIR R4 record for ABDM.
+- 🌐 **22 languages:** 12 spoken, 10 more as on-screen text.
+
+See [call/README.md](call/README.md).
 
 ## 📊 Evaluation
 

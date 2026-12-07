@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import re
 
 from sarvamai import SarvamAI
 
@@ -12,8 +13,81 @@ LANG_CODES = {
     "Punjabi": "pa-IN", "Odia": "od-IN", "Assamese": "as-IN", "English": "en-IN",
 }
 
+# Languages Sarvam can recognise and translate but not yet speak: the listener reads these instead of hearing them.
+# LANG_CODES above stays the voice-capable list that the single-turn apps show.
+TEXT_ONLY_LANGS = {
+    "Urdu": "ur-IN", "Nepali": "ne-IN", "Konkani": "kok-IN", "Maithili": "mai-IN", "Santali": "sat-IN",
+    "Manipuri": "mni-IN", "Bodo": "brx-IN", "Dogri": "doi-IN", "Kashmiri": "ks-IN", "Sindhi": "sd-IN",
+}
+ALL_LANG_CODES = {**LANG_CODES, **TEXT_ONLY_LANGS}
+CODE_LANGS = {v: k for k, v in ALL_LANG_CODES.items()}
 
-CODE_LANGS = {v: k for k, v in LANG_CODES.items()}
+# Biases speech recognition (Saaras v4 keyterms, max 50) toward drug names and units that it otherwise mishears.
+MEDICAL_KEYTERMS = [
+    "paracetamol", "ibuprofen", "aspirin", "amoxicillin", "azithromycin", "ciprofloxacin", "doxycycline",
+    "metronidazole", "cetirizine", "levocetirizine", "montelukast", "salbutamol", "omeprazole", "pantoprazole",
+    "ranitidine", "domperidone", "ondansetron", "ORS", "zinc", "metformin", "glimepiride", "insulin",
+    "amlodipine", "telmisartan", "losartan", "atenolol", "atorvastatin", "clopidogrel", "warfarin",
+    "levothyroxine", "prednisolone", "iron", "folic acid", "calcium", "vitamin D", "albendazole",
+    "dolo", "crocin", "mg", "ml", "mcg", "units", "tablet", "capsule", "syrup", "drops", "injection",
+    "blood pressure", "sugar", "HbA1c",
+]
+
+# Deterministic dose checks. In testing, speech recognition turned a spoken "mg" into noise, the
+# translation said "paracetamol 250", the LLM check passed it, and the prescription writer filled in
+# "250 mg" on its own: a unit nobody said. So units are checked in code, not left to a prompt.
+_UNITS = {
+    **dict.fromkeys(("mg", "mgs", "milligram", "milligrams"), "mg"),
+    **dict.fromkeys(("mcg", "µg", "microgram", "micrograms"), "mcg"),
+    **dict.fromkeys(("g", "gm", "gram", "grams"), "g"),
+    **dict.fromkeys(("ml", "millilitre", "milliliter", "millilitres", "milliliters"), "ml"),
+    **dict.fromkeys(("unit", "units", "iu"), "unit"),
+    **dict.fromkeys(("tablet", "tablets", "tab", "tabs", "pill", "pills"), "tablet"),
+    **dict.fromkeys(("capsule", "capsules", "cap", "caps"), "capsule"),
+    **dict.fromkeys(("drop", "drops"), "drop"),
+    **dict.fromkeys(("spoon", "spoons", "teaspoon", "teaspoons", "tsp"), "spoon"),
+    **dict.fromkeys(("puff", "puffs"), "puff"),
+    **dict.fromkeys(("sachet", "sachets"), "sachet"),
+    "%": "%",
+}
+_NOT_A_DOSE = {"times", "time", "x", "day", "days", "week", "weeks", "hour", "hours", "hr", "hrs", "month", "months",
+               "year", "years", "minute", "minutes", "am", "pm", "kg", "degree", "degrees", "st", "nd", "rd", "th"}
+_NOT_DRUGS = {"mg", "ml", "mcg", "units", "tablet", "capsule", "syrup", "drops", "injection", "blood pressure", "sugar",
+              "HbA1c"}
+_DRUG = re.compile(r"\b(" + "|".join(re.escape(d) for d in MEDICAL_KEYTERMS if d not in _NOT_DRUGS)
+                   + r"|syrup|tablets?|\w+(?:mol|cillin|mycin|floxacin|zole|prazole|pril|sartan|olol|statin|dipine|formin|vir))\b",
+                   re.I)
+_AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(%|[a-zµ]+)?")
+
+
+def _amounts(text):
+    """[(number, normalised unit or None)] for each number in English text."""
+    return [(m.group(1), _UNITS.get(m.group(2) or "")) for m in _AMOUNT.finditer((text or "").lower())]
+
+
+def unitless_doses(english):
+    """Numbers said alongside a medicine with no unit after them, e.g. 'paracetamol 250 three times a day'."""
+    if not _DRUG.search(english or ""):
+        return []
+    bare = []
+    for m in _AMOUNT.finditer(english.lower()):
+        word = m.group(2) or ""
+        before = english.lower()[:m.start()].split()[-1:]
+        if word in _UNITS or word in _NOT_A_DOSE or (before and before[0] in ("at", "for", "every", "till", "until", "on")):
+            continue
+        bare.append(m.group(1))
+    return bare
+
+
+def _unit_was_said(dose, said):
+    """Replaces a unit the conversation never gave for that number with '(unit not said)'."""
+    found = _amounts(dose)
+    if not found:
+        return dose
+    number, unit = found[0]
+    if unit and (number, unit) not in said and (number, None) in said:
+        return f"{number} (unit not said)"
+    return dose
 
 SCENARIOS = {
     "general": "an everyday conversation",
@@ -50,7 +124,7 @@ def english_reference(c, text, src):
     if src == "English":
         return text
     try:
-        res = c.text.translate(input=text, source_language_code=LANG_CODES[src],
+        res = c.text.translate(input=text, source_language_code=ALL_LANG_CODES[src],
                                target_language_code="en-IN", model="sarvam-translate:v1")
         return res.translated_text
     except Exception:
@@ -121,8 +195,8 @@ def translate(c, text, src, tgt, history, scenario="general", reference=True):
         pass
     res = c.text.translate(
         input=text,
-        source_language_code=LANG_CODES[src],
-        target_language_code=LANG_CODES[tgt],
+        source_language_code=ALL_LANG_CODES[src],
+        target_language_code=ALL_LANG_CODES[tgt],
         model="sarvam-translate:v1",
     )
     return res.translated_text, [], english, {**NO_EXTRAS, "fallback": True}
@@ -235,7 +309,8 @@ def explain_document(c, text, tgt, scenario="general"):
 
 
 SUMMARY_FOCUS = {
-    "doctor": "Cover: symptoms, diagnosis, each medicine with dose and timing, warning signs, follow-up date.",
+    "doctor": "Cover, if they were discussed: symptoms, diagnosis, each medicine with dose and timing, warning signs, "
+              "follow-up date.",
     "police": "Cover: what happened, when and where, people involved, what the police will do, reference numbers.",
     "rent": "Cover: rent, deposit, move-in date, rules and conditions, what each side agreed to do.",
     "bank": "Cover: what the customer wants, documents needed, amounts, deadlines, next steps.",
@@ -252,16 +327,212 @@ def summarize(c, turns, lang_a, lang_b, scenario="general"):
         f"Below is {SCENARIOS.get(scenario, SCENARIOS['general']).split('.')[0]} between two people "
         "who don't share a language, in English.\n"
         "Write a short summary of what was discussed and any decisions, numbers, dates "
-        f"or next steps. {SUMMARY_FOCUS.get(scenario, '')} Write it twice: first in {lang_a}, then in {lang_b}. "
-        "Use simple words and short bullet points. No preamble. Only include what was actually said: "
-        "never invent medicines, doses or details, and copy every dose and unit exactly as written. "
-        "Skip any point that was not discussed.\n\n" + convo
+        f"or next steps. {SUMMARY_FOCUS.get(scenario, '')} Use simple words and short bullet points. "
+        "Only include what was actually said: never invent medicines, doses or details, and copy every dose "
+        "and unit exactly as written. Leave out any point that was not discussed (no 'not mentioned' lines).\n"
+        f"Write the same bullets once in {lang_a} and once in {lang_b}, in exactly this layout and nothing else:\n"
+        f"{lang_a}:\n- ...\n\n{lang_b}:\n- ...\n\n" + convo
     )
     res = c.chat.completions(
         model="sarvam-105b-conversations",
         messages=[{"role": "user", "content": prompt}],
     )
     return res.choices[0].message.content
+
+
+def verify_turn(c, original, src, translated, tgt, english=""):
+    """Checks a translation before the listener hears it.
+
+    Returns {"readback": what the translation says, put back into src for the speaker to check,
+             "issues": short phrases in src for anything added, dropped or changed,
+             "unclear": True if the transcript itself looks misheard}.
+    Built for the failure seen in testing: a misheard sentence was "repaired" by inventing a symptom."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    system = (
+        "You double-check a medical interpreter before the listener hears the translation. Compare the "
+        "translation with the source message.\n"
+        "issues: list only differences that would change what the listener understands or does: something the "
+        "translation adds that the source does not say, something important it leaves out, or a changed "
+        "number, dose, unit, timing (before/after food), negation, condition, body part or person. A symptom, "
+        "complaint or instruction that appears in only one of them always counts. So does a medicine dose "
+        "given as a bare number with no unit (mg, ml, mcg, tablets, drops...) in the translation: say the unit is "
+        "missing. Ignore wording, style, "
+        "politeness and grammar. Write each issue as one short plain phrase in "
+        f"{src}, without numbering. Use an empty list when the meaning is the same.\n"
+        "unclear: true only if the source message itself looks garbled or contradictory, as if the speech was "
+        "misheard, so the speaker should say it again.\n"
+        'Reply with JSON only: {"issues": [], "unclear": false}'
+    )
+    user = (f"Source message ({src}, raw speech transcript): {original}\n"
+            + (f"English reference of the source: {english}\n" if english and english != original else "")
+            + f"Translation ({tgt}): {translated}")
+
+    def check():
+        res = c.chat.completions(
+            model="sarvam-105b-conversations",
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=0,
+        )
+        return _parse_json(res.choices[0].message.content or "")
+
+    def back_translate():
+        # A literal machine back-translation, so the read-back shows what the listener will really hear
+        # (an LLM asked for this tended to repeat the source instead, hiding the error).
+        if src == tgt:
+            return translated
+        res = c.text.translate(input=translated, source_language_code=ALL_LANG_CODES[tgt],
+                               target_language_code=ALL_LANG_CODES[src], model="sarvam-translate:v1")
+        return res.translated_text
+
+    with ThreadPoolExecutor(2) as pool:
+        checked, readback = pool.submit(check), pool.submit(back_translate)
+        data = checked.result()
+        try:
+            readback = readback.result()
+        except Exception:
+            readback = ""
+    return {"readback": (readback or "").strip(),
+            "issues": [str(i).strip() for i in data.get("issues") or [] if str(i).strip()][:4],
+            "unclear": data.get("unclear") is True}
+
+
+def _english_convo(turns):
+    return "\n".join(f"{t.get('role') or 'Person ' + t['who']}: {t.get('english') or t['original']}" for t in turns)
+
+
+def extract_prescription(c, turns, patient_lang):
+    """Structured medicines plus instructions for the patient in their language. Only what was said.
+
+    The patient's text is built from the checked fields and machine-translated, not written freely by the
+    LLM: asked to write it, the model added "250 mg" where the doctor had said only "250"."""
+    system = (
+        "From this doctor-patient conversation (in English), extract the treatment the doctor gave. Include "
+        "only what was actually said; never invent a medicine, dose, timing or duration. Leave a field empty "
+        "(or null) when it was not said. name is the medicine name only. dose is the amount with its unit "
+        "exactly as said (250 mg, 5 ml, 1 tablet); never add a unit that was not said.\n"
+        'Reply with JSON only: {"medicines": [{"name": "", "dose": "", "times_per_day": null, '
+        '"when": "e.g. morning and night", "food": "before food | after food | with food | ", '
+        '"days": null, "notes": ""}], "warnings": ["..."], "follow_up": ""}'
+    )
+    convo = _english_convo(turns)
+    res = c.chat.completions(
+        model="sarvam-105b-conversations",
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": convo}],
+        temperature=0,
+    )
+    data = _parse_json(res.choices[0].message.content or "")
+    said = _amounts(convo)
+    meds, warnings = [], [str(w).strip() for w in data.get("warnings") or [] if str(w).strip()]
+    for m in data.get("medicines") or []:
+        if not (isinstance(m, dict) and str(m.get("name") or "").strip()):
+            continue
+        tpd, days = m.get("times_per_day"), m.get("days")
+        name, dose = str(m["name"]).strip(), _unit_was_said(str(m.get("dose") or "").strip(), said)
+        amount = dose.split(" (")[0]
+        if amount and name.lower().endswith(" " + amount.lower()):
+            name = name[: -len(amount)].strip()  # "paracetamol 250" with dose "250"
+        if re.fullmatch(r"\d+(\.\d+)?", dose):
+            dose += " (unit not said)"
+        if "unit not said" in dose:
+            warnings.insert(0, f"The dose unit for {name} was not said. Check with the doctor before taking it.")
+        when, food = str(m.get("when") or "").strip(), str(m.get("food") or "").strip()
+        meds.append({"name": name, "dose": dose,
+                     "times_per_day": tpd if isinstance(tpd, int) and 0 < tpd <= 6 else None,
+                     "when": "" if food and re.fullmatch(r"(before|after|with) (meals?|food|eating)", when.lower())
+                     else when, "food": food,
+                     "days": days if isinstance(days, int) and 0 < days <= 365 else None,
+                     "notes": str(m.get("notes") or "").strip()})
+    follow_up = str(data.get("follow_up") or "").strip()
+    return {"medicines": meds, "warnings": warnings, "follow_up": follow_up,
+            "patient_text": _patient_text(c, meds, warnings, follow_up, patient_lang), "patient_lang": patient_lang}
+
+
+def _patient_text(c, meds, warnings, follow_up, lang):
+    """One plain sentence per medicine, then warnings and follow-up, in the patient's language."""
+    lines = []
+    for m in meds:
+        parts = [m["dose"].replace("(unit not said)", "(the unit was not said)")] if m["dose"] else []
+        parts += [f"{m['times_per_day']} times a day" if m["times_per_day"] else "", m["when"], m["food"],
+                  f"for {m['days']} days" if m["days"] else ""]
+        lines.append(f"Take {m['name']}" + "".join(f", {p}" for p in parts if p) + "."
+                     + (f" {m['notes'].rstrip('.')}." if m["notes"] else ""))
+    lines += [w if w.endswith(".") else w + "." for w in warnings]
+    if follow_up:
+        lines.append(f"Follow-up: {follow_up.rstrip('.')}.")
+    english = " ".join(lines)
+    if not english or lang == "English":
+        return english
+    res = c.text.translate(input=english[:2000], source_language_code="en-IN",
+                           target_language_code=ALL_LANG_CODES[lang], model="sarvam-translate:v1")
+    return res.translated_text
+
+
+def clinical_note(c, turns, patient_lang):
+    """A short English consultation note for the doctor's records."""
+    system = (
+        "Write a concise clinical note in English from this interpreted doctor-patient conversation, for the "
+        "doctor's records. Use these headings, and write 'Not discussed' under any heading the conversation "
+        "did not cover:\nChief complaint\nHistory\nExamination / findings\nAssessment\nPlan and medicines\n"
+        "Advice and warning signs\nFollow-up\n"
+        "Only record what was said; never invent findings, diagnoses or doses. Plain text, no markdown tables.\n"
+        f"End with the line: Interpreted consultation ({patient_lang}), transcribed and translated by AI; "
+        "check before use."
+    )
+    res = c.chat.completions(
+        model="sarvam-105b-conversations",
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": _english_convo(turns)}],
+        temperature=0,
+    )
+    return (res.choices[0].message.content or "").strip()
+
+
+def fhir_bundle(room_id, people, prescription, note, when_iso):
+    """A FHIR R4 document Bundle (Composition, Patient, Practitioner, MedicationRequest) for health-record
+    systems such as India's ABDM. It is an export file: sending it into ABDM needs a registered facility."""
+    import uuid
+
+    def ref(kind):
+        return f"urn:uuid:{uuid.uuid4()}"
+
+    patient = next((p for p in people if p.get("role") == "patient"), None) or {"name": "Patient"}
+    doctor = next((p for p in people if p.get("role") == "doctor"), None) or {"name": "Doctor"}
+    pat_ref, doc_ref, comp_ref = ref("Patient"), ref("Practitioner"), ref("Composition")
+    entries = [
+        {"fullUrl": pat_ref, "resource": {"resourceType": "Patient", "name": [{"text": patient["name"]}],
+                                          "communication": [{"language": {"text": patient.get("lang", "")}}]}},
+        {"fullUrl": doc_ref, "resource": {"resourceType": "Practitioner", "name": [{"text": doctor["name"]}]}},
+    ]
+    med_refs = []
+    for m in prescription.get("medicines", []):
+        r = ref("MedicationRequest")
+        med_refs.append({"reference": r})
+        timing = {"repeat": {"frequency": m["times_per_day"], "period": 1, "periodUnit": "d"}} if m.get("times_per_day") else {}
+        if m.get("days"):
+            timing.setdefault("repeat", {})["boundsDuration"] = {"value": m["days"], "unit": "d"}
+        entries.append({"fullUrl": r, "resource": {
+            "resourceType": "MedicationRequest", "status": "active", "intent": "order",
+            "medicationCodeableConcept": {"text": m["name"]}, "subject": {"reference": pat_ref},
+            "requester": {"reference": doc_ref}, "authoredOn": when_iso,
+            "dosageInstruction": [{"text": " ".join(x for x in (m.get("dose"), m.get("when"), m.get("food"),
+                                                                    f"for {m['days']} days" if m.get("days") else "",
+                                                                    m.get("notes")) if x),
+                                   **({"timing": timing} if timing else {})}]}})
+    sections = [{"title": "Clinical note", "text": {"status": "generated",
+                                                     "div": f"<div xmlns=\"http://www.w3.org/1999/xhtml\"><pre>{_xml(note)}</pre></div>"}}]
+    if med_refs:
+        sections.append({"title": "Medications", "entry": med_refs})
+    composition = {"fullUrl": comp_ref, "resource": {
+        "resourceType": "Composition", "status": "preliminary",
+        "type": {"text": "Interpreted outpatient consultation"}, "subject": {"reference": pat_ref},
+        "date": when_iso, "author": [{"reference": doc_ref}], "title": "Consultation record (Ek Awaaz)",
+        "section": sections}}
+    return {"resourceType": "Bundle", "type": "document", "identifier": {"value": f"ek-awaaz-{room_id}"},
+            "timestamp": when_iso, "entry": [composition] + entries}
+
+
+def _xml(text):
+    return (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def b64decode(s):

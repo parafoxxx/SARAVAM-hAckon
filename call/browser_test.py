@@ -1,9 +1,10 @@
 """Browser end-to-end test: two real Chromium instances, each with a synthesized WAV file as its
 microphone (Chrome's fake capture device), run the whole flow through the actual web page:
-start a call, join by link, speak, see the translated transcript on the other side.
+start a call, join by link, speak, see the translated transcript on the other side. The doctor's
+dose sentence must stop at the confirm card until the doctor taps Send; then every documents tab.
 
 Run the server first (uvicorn call.server:app --port 8000), then:
-  python call/browser_test.py [--shots DIR] [--headed]
+  python call/browser_test.py [--url http://localhost:8000] [--shots DIR] [--headed]
 """
 
 import argparse
@@ -59,7 +60,9 @@ async def browser(pw, wav, headed):
     return b, page, errors
 
 
-async def main(shots, headed):
+async def main(shots, headed, url):
+    global URL
+    URL = url
     load_env()
     tmp = Path(tempfile.mkdtemp())
     # Each file starts when that browser's mic opens. The patient talks 14 s in (after the doctor has
@@ -92,6 +95,8 @@ async def main(shots, headed):
         await doctor.click("#joinBtn")
         await patient.wait_for_selector("#waiting[hidden]", state="attached", timeout=15000)
         print("both in the call")
+        await doctor.wait_for_selector("#settings:not([hidden])")
+        await doctor.check("#voiceConsent")  # the voice note after the call will be in the doctor's voice
 
         # Patient's sentence -> doctor sees it in Tamil
         await doctor.wait_for_selector(".bubble.them .orig", timeout=40000)
@@ -99,19 +104,33 @@ async def main(shots, headed):
         await doctor.wait_for_selector(".bubble.them .lat", timeout=20000)
         await doctor.screenshot(path=shots / "4-doctor-hears-patient.png")
 
-        # Doctor's reply -> patient sees it in Hindi
-        await patient.wait_for_selector(".bubble.them .orig", timeout=60000)
-        print("patient sees:", await patient.inner_text(".bubble.them .msg"))
-        await patient.wait_for_selector(".bubble.them .lat", timeout=20000)
+        # Doctor's reply has a dose, so it waits for the doctor to confirm the read-back
+        await doctor.wait_for_selector("#confirmCard:not([hidden])", timeout=60000)
+        await patient.wait_for_selector(".bubble.them.held", timeout=10000)
+        print("doctor confirm card:", (await doctor.inner_text("#confirmCard")).replace(chr(10), " | "))
+        await doctor.screenshot(path=shots / "5a-doctor-confirms-dose.png")
+        await patient.screenshot(path=shots / "5b-patient-waits.png")
+        await doctor.click("#cfYes")
+
+        # Then the patient sees and hears it in Hindi
+        await patient.wait_for_selector(".bubble.them:not(.held) .orig", timeout=60000)
+        print("patient sees:", await patient.inner_text(".bubble.them:last-child .msg"))
+        await patient.wait_for_selector(".bubble.them .ok", timeout=20000)  # "confirmed by" badge
+        await patient.wait_for_timeout(4000)  # let the spoken translation play
         await patient.screenshot(path=shots / "5-patient-hears-doctor.png")
         print("latency badges:", await patient.locator(".lat").all_inner_texts(), await doctor.locator(".lat").all_inner_texts())
 
         await patient.click("#summaryBtn")
         await patient.wait_for_function("!document.querySelector('#summaryText').textContent.includes('Writing')",
-                                        timeout=60000)
+                                        timeout=90000)
         await patient.screenshot(path=shots / "6-summary.png")
         print("summary:", (await patient.inner_text("#summaryText"))[:300])
+        for n, tab in enumerate(("rx", "note", "record")):
+            await patient.click(f"#tabs button[data-tab={tab}]")
+            await patient.screenshot(path=shots / f"6{'bcd'[n]}-{tab}.png", full_page=True)
+            print(f"{tab}:", (await patient.inner_text(f"#tab-{tab}"))[:300].replace(chr(10), " | "))
 
+        await patient.click("#sheetClose")
         await doctor.set_viewport_size({"width": 390, "height": 844})
         await doctor.screenshot(path=shots / "7-doctor-mobile.png")
         for b in (pb, db):
@@ -127,5 +146,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--shots", default=str(Path(tempfile.gettempdir()) / "ekawaaz-shots"))
     p.add_argument("--headed", action="store_true")
+    p.add_argument("--url", default=URL)
     a = p.parse_args()
-    sys.exit(asyncio.run(main(a.shots, a.headed)))
+    sys.exit(asyncio.run(main(a.shots, a.headed, a.url.rstrip("/"))))
