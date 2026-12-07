@@ -95,11 +95,12 @@ st.markdown(
     }
     html, body, [class*="css"], .stMarkdown, .stApp { font-family: 'Inter', 'Noto Sans', system-ui, sans-serif; }
     .stApp { background: var(--canvas); }
-    .landing, .landing *, .stMarkdown p, .stMarkdown li, .stCaption, [data-testid="stCaptionContainer"] { font-family: 'Inter', 'Noto Sans', system-ui, sans-serif; }
+    .landing p, .landing span, .landing a, .stMarkdown p, .stMarkdown li, [data-testid="stCaptionContainer"] { font-family: 'Inter', 'Noto Sans', system-ui, sans-serif; }
+    .landing .title, .landing .title *, a.mode .mode-title, .landing .brandline b, .stats b { font-family: var(--serif) !important; font-weight: 400 !important; }
     #MainMenu, footer, header [data-testid="stToolbar"] { visibility: hidden; }
     .block-container { padding-top: 1.6rem; max-width: 1120px; }
     h1, h2, h3, h4, h5 { letter-spacing: -.01em; }
-    [data-testid="stHeading"] h3 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; }
+    [data-testid="stHeading"] h3, [data-testid="stHeading"] h3 * { font-family: var(--serif) !important; font-weight: 400 !important; font-size: 1.9rem; }
 
     .hero { text-align: center; padding: 28px 16px 22px; border-radius: 22px; background: var(--surface);
       border: 1px solid var(--line); margin-bottom: 14px; }
@@ -164,9 +165,9 @@ st.markdown(
     .landing .brandline { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
     .landing .brandline b { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; color: var(--ink); }
     .landing .brandline span { color: var(--faint); font-size: .82rem; }
-    .landing h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5.6vw, 4rem); letter-spacing: -.02em;
+    .landing .title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5.6vw, 4rem); letter-spacing: -.02em;
       line-height: 1.02; color: var(--ink); margin: 18px 0 14px; padding: 0; max-width: 780px; }
-    .landing h1 em { color: var(--accent); }
+    .landing .title em { color: var(--accent); }
     .landing .sub { color: var(--muted); font-size: 1.06rem; line-height: 1.6; max-width: 640px; margin: 0 0 28px; }
     .modes { display: grid; gap: 14px; max-width: 980px; }
     .modes.two { grid-template-columns: 1.2fr 1fr; }
@@ -174,17 +175,17 @@ st.markdown(
     a.mode { display: flex; flex-direction: column; gap: 8px; border-radius: 20px; padding: 24px 24px 22px;
       text-decoration: none !important; transition: transform .15s, box-shadow .15s; }
     a.mode:hover { transform: translateY(-2px); }
-    a.mode h3 { margin: 2px 0 0; padding: 0; font-family: var(--serif); font-weight: 400; font-size: 1.75rem; letter-spacing: -.01em; line-height: 1.1; }
+    a.mode .mode-title { margin: 2px 0 0; padding: 0; font-family: var(--serif); font-weight: 400; font-size: 1.75rem; letter-spacing: -.01em; line-height: 1.1; }
     a.mode p { margin: 0; font-size: .92rem; line-height: 1.55; }
     a.mode .tag { align-self: flex-start; font-size: .68rem; font-weight: 600; letter-spacing: .09em;
       text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
     a.mode .cta { margin-top: auto; padding-top: 12px; font-weight: 600; font-size: .92rem; }
     a.mode.call { color: #fff !important; background: var(--ink); box-shadow: 0 24px 50px -28px rgba(16, 19, 24, .75); }
-    a.mode.call h3 { color: #fff; } a.mode.call p { color: #C5C9D1; }
+    a.mode.call .mode-title { color: #fff; } a.mode.call p { color: #C5C9D1; }
     a.mode.call .tag { background: rgba(255,255,255,.1); color: #fff; }
     a.mode.call .cta { color: #fff; }
     a.mode.f2f { color: var(--ink) !important; background: var(--surface); border: 1px solid var(--line); }
-    a.mode.f2f h3 { color: var(--ink); } a.mode.f2f p { color: var(--muted); }
+    a.mode.f2f .mode-title { color: var(--ink); } a.mode.f2f p { color: var(--muted); }
     a.mode.f2f .tag { background: var(--canvas-2); color: var(--ink-2); }
     a.mode.f2f .cta { color: var(--accent); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 980px; margin: 30px 0 0;
@@ -221,7 +222,7 @@ RESULTS_URL = "https://github.com/parafoxxx/SARAVAM-hAckon/blob/main/eval/RESULT
 call_card = f"""
     <a class="mode call" href="{html.escape(call_url())}" target="_blank" rel="noopener">
       <span class="tag">New · Live call</span>
-      <h3>Call a doctor from anywhere</h3>
+      <div class="mode-title">Call a doctor from anywhere</div>
       <p>Start a call and send the link on WhatsApp, or call the patient's basic phone. Both just talk;
         each hears the other in their own language and voice. Doses are read back and confirmed before
         they're spoken, and the patient gets medicine reminders and a voice note after the call.</p>
@@ -232,7 +233,7 @@ st.markdown(
     <div class="landing">
       <div class="brandline"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101318"/><g stroke-linecap="round" stroke-width="2.6"><path d="M9 13v6" stroke="#fff"/><path d="M13.5 10v12" stroke="#fff"/><path d="M18 7.5v17" stroke="#E07A2B"/><path d="M22.5 11v10" stroke="#fff"/></g></svg><b>Ek Awaaz</b><span>एक आवाज़</span></div>
       <span class="eyebrow">Live medical interpreter · 22 Indian languages</span>
-      <h1>Talk to a doctor<br><em>in your own language.</em></h1>
+      <div class="title">Talk to a doctor<br><em>in your own language.</em></div>
       <p class="sub">A live medical interpreter for India's languages. You speak yours, they hear theirs,
         <b>in your own voice</b>, a couple of seconds after you pause. Doses, timings and warnings are
         checked and highlighted so nothing critical is lost in translation.</p>
@@ -240,7 +241,7 @@ st.markdown(
         {call_card}
         <a class="mode f2f" href="#face-to-face" target="_self">
           <span class="tag">Face to face</span>
-          <h3>Same room, one phone</h3>
+          <div class="mode-title">Same room, one phone</div>
           <p>Tap the mic and speak, the other person hears it in their language. Also reads prescriptions
             and forms aloud.</p>
           <span class="cta">Use it below ↓</span>
