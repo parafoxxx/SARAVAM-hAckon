@@ -17,6 +17,7 @@ phone, even a basic one.
 | **Records after the call** | A summary in both languages; the medicines as cards; a clinical note for the doctor in English; a FHIR R4 document for ABDM-style health records. |
 | **Medicine reminders** | Calendar reminders at the times the doctor said, the list on WhatsApp, and a voice note of the instructions in the patient's language. With the doctor's consent, it's in the doctor's own voice. |
 | **Phone calls** | Through Twilio: the doctor's screen calls the patient's phone, or the patient dials in and types a 6-digit code. |
+| **Simulated basic phone** | Works with no Twilio account: "📱 Simulated phone" on the call screen gives a one-time link to a basic phone in the browser. It joins through the same Media Stream route and audio format (8 kHz μ-law) as a real phone call, and hears only the translation. |
 
 Prescriptions are never written by the LLM alone. Doses are extracted into fields, any unit the
 conversation never contained is replaced with "(unit not said)", and the patient's instructions are built
@@ -104,9 +105,10 @@ sentence ([eval/LATENCY.md](../eval/LATENCY.md)), plus pressing stop, uploading 
 |---|---|---|
 | `python call/sim.py` | Two simulated people over the real WebSocket protocol, both directions. The doctor's dose must come back for confirmation first. Then the summary, prescription, clinical note, FHIR record and voice note | Server running |
 | `python call/phone_sim.py` | Plays Twilio's part: signed webhooks (unsigned refused, wrong code retried, code single-use), then a μ-law Media Stream. A Hindi caller talks to an English-speaking doctor in the browser, both directions | Server started with test Twilio settings (see the script) |
+| `python call/phone_browser_test.py` | The simulated phone in a real browser, on a server with no Twilio settings: Hindi from the "phone" reaches the doctor in English, and the doctor's English reply reaches the phone | Server running, Playwright |
 | `python call/browser_test.py` | Two real Chromium instances with synthesized speech as fake microphones: start, join, the doctor's dose confirm card, every records tab. Saves screenshots | Server running, Playwright |
 
-All three pass. They use real Sarvam API calls (a few cents each) and no Twilio account.
+All four pass. They use real Sarvam API calls (a few cents each) and no Twilio account.
 
 ## Files
 
@@ -115,5 +117,6 @@ All three pass. They use real Sarvam API calls (a few cents each) and no Twilio 
 | `server.py` | FastAPI app: rooms, the call WebSocket, the speech pipeline, the safety check, records, phone routes |
 | `phone.py` | Twilio: μ-law codec, webhook signatures, TwiML, dial-out |
 | `static/call.html` | The whole client: start, join, call screen, confirm card, records |
+| `static/phone.html` | The simulated basic phone |
 | `static/mic-worklet.js` | Mic capture: downsamples to 16 kHz PCM in 100 ms chunks |
 | `../api/_sarvam.py` | Shared with the other apps: translation, safety check, prescription, note, FHIR |

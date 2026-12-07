@@ -76,8 +76,8 @@
   @media (max-width: 860px) { .body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
 
   .stage { background: linear-gradient(160deg, var(--night-2), var(--night)); color: #fff; border-radius: 26px;
-    padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; }
-  .stage::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 320px; height: 320px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow-x: hidden; overflow-y: auto; }
+  .stage::after { content: ""; position: absolute; inset: auto 0 0 auto; width: 320px; height: 320px;
     background: radial-gradient(circle, rgba(255,122,26,.22), transparent 70%); pointer-events: none; }
   .tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } }
@@ -330,7 +330,7 @@
         </div>
         <div class="phone-panel" id="phonePanel" hidden>
           <h3>No smartphone? Bring them in by phone</h3>
-          <p>Any phone works, even a basic one: no internet or app needed. They hear only the translation.</p>
+          <p id="phoneLede">Any phone works, even a basic one: no internet or app needed. They hear only the translation.</p>
           <div class="linkrow">
             <input id="dialNumber" placeholder="+91 98765 43210" inputmode="tel" autocomplete="tel">
             <select id="dialLang" aria-label="Their language"></select>
@@ -338,6 +338,7 @@
           <div class="linkrow">
             <button class="ghost wa" id="dialBtn">📞 Call their phone</button>
             <button class="ghost" id="pinBtn">🔢 They call in</button>
+            <button class="ghost" id="simBtn" title="A basic phone in the browser, over the same audio path as a real phone call">📱 Simulated phone</button>
           </div>
           <div class="pin" id="pinBox" hidden></div>
         </div>
@@ -692,6 +693,15 @@ function handle(m) {
       $("pinBox").innerHTML = `Ask them to call <b>${esc(m.number)}</b> and type this code:
         <b class="code">${esc(m.pin)}</b>They'll hear the call in ${esc(langLabel(m.lang))}. The code works once, for 30 minutes.`;
       break;
+    case "phone_sim": {
+      const url = `${location.origin}${m.url}`;
+      $("pinBox").hidden = false;
+      $("pinBox").innerHTML = `📱 Open this on another phone or computer. It works once, for 30 minutes, in
+        ${esc(langLabel(m.lang))}:<div class="linkrow" style="margin-top:8px"><input readonly value="${esc(url)}"
+        style="background:#f2f1ff;color:var(--ink);border:1px solid var(--line)">
+        <a class="ghost wa" href="${esc(url)}" target="_blank" rel="noopener">Open</a></div>`;
+      break;
+    }
     case "dialing":
       $("pinBox").hidden = false;
       $("pinBox").innerHTML = `📞 Calling <b>${esc(m.number)}</b>… When they pick up they join this call.`;
@@ -763,9 +773,13 @@ function renderPeople() {
     $("themLang").textContent = "Not joined yet"; $("themState").textContent = "⏳ Waiting to join";
     $("waiting").hidden = false;
     $("liveChip").textContent = "Waiting";
-    if (PHONE.enabled && $("phonePanel").hidden) {
+    if ($("phonePanel").hidden) {
+      // Real phone calls need Twilio; the simulated phone works everywhere, over the same audio path.
       $("phonePanel").hidden = false;
       fillLangs($("dialLang"), me.lang === "English" ? "Hindi" : me.lang === "Hindi" ? "Tamil" : "Hindi", true);
+      $("dialNumber").hidden = $("dialBtn").hidden = $("pinBtn").hidden = !PHONE.enabled;
+      if (!PHONE.enabled) $("phoneLede").textContent = "Try a basic phone in the browser: it joins exactly like a "
+        + "real phone call (phone-quality audio, translation only). Pick their language, then open it on another device.";
     }
   }
 }
@@ -788,6 +802,7 @@ $("dialBtn").onclick = () => {
     lang: $("dialLang").value, role: otherRole() }));
 };
 $("pinBtn").onclick = () => ws.send(JSON.stringify({ type: "phone_invite", lang: $("dialLang").value, role: otherRole() }));
+$("simBtn").onclick = () => ws.send(JSON.stringify({ type: "phone_sim", lang: $("dialLang").value, role: otherRole() }));
 function otherRole() { return myRole === "doctor" ? "patient" : myRole === "patient" ? "doctor" : "other"; }
 
 // ---------- safety check: the speaker confirms before a doubtful or dose sentence is spoken ----------

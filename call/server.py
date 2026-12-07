@@ -189,6 +189,12 @@ def call_page(room_id: str):
     return FileResponse(STATIC / "call.html")
 
 
+@app.get("/phone-sim")
+def phone_sim_page():
+    """A basic phone in the browser: joins through /phone/stream exactly as a Twilio call does."""
+    return FileResponse(STATIC / "phone.html")
+
+
 @app.get("/api/languages")
 def languages():
     cfg = phone.config()
@@ -698,6 +704,8 @@ async def on_control(p, msg):
                                "voice_consent": sorted(room.voice_consent)})
     elif kind in ("phone_invite", "dial"):
         await phone_invite(p, msg)
+    elif kind == "phone_sim":
+        await phone_sim_link(p, msg)
 
 
 # ---------- phone participants (Twilio) ----------
@@ -742,6 +750,17 @@ async def phone_invite(p, msg):
         return await p.send_json({"type": "notice", "text": "Couldn't place the phone call. Check the number."})
     masked = number[:3] + "•" * (len(number) - 7) + number[-4:]
     await p.send_json({"type": "dialing", "number": masked})
+
+
+async def phone_sim_link(p, msg):
+    """A one-time link to the simulated basic phone. Works without Twilio, over the same stream protocol."""
+    if free_slot(p.room) is None:
+        return await p.send_json({"type": "notice", "text": "This call already has two people."})
+    try:
+        token = new_phone_token(p.room, msg)
+    except ValueError as e:
+        return await p.send_json({"type": "notice", "text": str(e)})
+    await p.send_json({"type": "phone_sim", "url": f"/phone-sim?t={token}", "lang": msg["lang"]})
 
 
 async def twilio_params(request: Request):
