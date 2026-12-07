@@ -13,3 +13,5 @@ services:
         sync: false  # Render asks for the value when you create the service
       - key: PYTHON_VERSION
         value: 3.12.8
+      - key: FACE_TO_FACE_URL  # the Streamlit app; shown as "Same room?" on the start page
+        value: https://saravam-hackon-mgnov3vtemdfbm2uwu6vpt.streamlit.app/
