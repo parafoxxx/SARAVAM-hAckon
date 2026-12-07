@@ -1,0 +1,4 @@
+sarvamai>=0.1.39
+fastapi>=0.115
+uvicorn[standard]>=0.30
+websockets>=13

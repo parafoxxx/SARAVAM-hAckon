@@ -33,6 +33,20 @@ both details right in every trial.
 
 Supports 12 languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, English.
 
+## 📞 Live call (new)
+
+[call/](call/) turns Ek Awaaz into a phone-style call: a patient starts a call and sends the link to a
+doctor, both just talk, and each hears the other in their own language about 2 seconds after a pause.
+It uses streaming speech-to-text, translation and streaming voice cloning. See [call/README.md](call/README.md).
+
+## 📊 Evaluation
+
+[eval/](eval/) measures whether critical facts survive translation: doses, negations, before/after food,
+conditions, gender. It covers 32 clinical sentences into 5 languages, comparing the two-pass pipeline with each
+model alone. Ek Awaaz's pipeline preserved 99.8% of critical facts and changed none. Sarvam-Translate on its
+own changed 7, including giving a male patient female pronouns and turning "bring him back immediately"
+into "bring the fever down". See [eval/RESULTS.md](eval/RESULTS.md) and [eval/LATENCY.md](eval/LATENCY.md).
+
 ## Project layout
 
 | Path | What it is |
