@@ -30,9 +30,9 @@ NATIVE = {
     "Bengali": "বাংলা", "Marathi": "मराठी", "Gujarati": "ગુજરાતી", "Punjabi": "ਪੰਜਾਬੀ", "Odia": "ଓଡ଼ିଆ",
     "Assamese": "অসমীয়া", "English": "English",
 }
-SCENARIOS = {"general": "💬 General", "doctor": "🏥 Doctor", "police": "👮 Police",
-             "rent": "🏠 Renting", "bank": "🏦 Bank", "market": "🛒 Market"}
-AUTO = "✨ Auto-detect"
+SCENARIOS = {"general": "General", "doctor": "Doctor", "police": "Police",
+             "rent": "Renting", "bank": "Bank", "market": "Market"}
+AUTO = "Auto-detect"
 
 
 def load_api_key():
@@ -75,7 +75,7 @@ def esc(s):
 def facts_html(facts):
     if not facts:
         return ""
-    return '<div class="facts">' + "".join(f'<span class="fact">🚨 {esc(f)}</span>' for f in facts) + "</div>"
+    return '<div class="facts">' + "".join(f'<span class="fact">{esc(f)}</span>' for f in facts) + "</div>"
 
 
 # ---------- Page ----------
@@ -84,111 +84,115 @@ st.set_page_config(page_title="Ek Awaaz · One Voice", page_icon="🗣️", layo
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap');
     :root {
-      --saffron: #ff7a1a; --saffron-soft: #fff3ea; --saffron-line: #ffd9bd;
-      --indigo: #4f46e5; --indigo-soft: #eef0ff; --indigo-line: #d4d6ff;
-      --ink: #1a1a2e; --muted: #6b7280; --line: #ececf3; --alert: #b42318; --alert-soft: #fff0ee;
+      --canvas: #F7F6F2; --canvas-2: #F0EEE8; --surface: #FFFFFF;
+      --ink: #101318; --ink-2: #2A2F38; --muted: #636A77; --faint: #989EA9;
+      --line: #E5E2DA; --line-2: #EEECE6;
+      --accent: #2F49D1; --accent-ink: #2238B0; --accent-soft: #EEF1FD; --saffron: #D9741F;
+      --ok: #0E7A5A; --ok-soft: #E5F3EC; --alert: #B42318; --alert-soft: #FDEDEB;
+      --serif: 'Instrument Serif', Georgia, serif;
     }
-    html, body, [class*="css"], .stMarkdown { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; }
+    html, body, [class*="css"], .stMarkdown, .stApp { font-family: 'Inter', 'Noto Sans', system-ui, sans-serif; }
+    .stApp { background: var(--canvas); }
+    .landing, .landing *, .stMarkdown p, .stMarkdown li, .stCaption, [data-testid="stCaptionContainer"] { font-family: 'Inter', 'Noto Sans', system-ui, sans-serif; }
     #MainMenu, footer, header [data-testid="stToolbar"] { visibility: hidden; }
-    .block-container { padding-top: 1.4rem; max-width: 1100px; }
+    .block-container { padding-top: 1.6rem; max-width: 1120px; }
+    h1, h2, h3, h4, h5 { letter-spacing: -.01em; }
+    [data-testid="stHeading"] h3 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; }
 
-    .hero { text-align: center; padding: 28px 16px 22px; border-radius: 24px;
-      background: radial-gradient(circle at 12% 20%, #ffe2cc 0, transparent 45%),
-                  radial-gradient(circle at 88% 80%, #dcdcff 0, transparent 45%), #fffdfb;
+    .hero { text-align: center; padding: 28px 16px 22px; border-radius: 22px; background: var(--surface);
       border: 1px solid var(--line); margin-bottom: 14px; }
-    .hero h1 { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; margin: 0; color: var(--ink); letter-spacing: -1px; padding: 0; }
-    .hero h1 .dev { background: linear-gradient(90deg, var(--saffron), var(--indigo));
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 1.08rem; margin: 8px 0 14px; }
+    .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 6vw, 2.8rem); margin: 0; color: var(--ink); padding: 0; }
+    .hero h1 .dev { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin: 8px 0 14px; }
     .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .chip { font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; background: white; border: 1px solid var(--line); color: var(--ink); }
+    .chip { font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; background: white; border: 1px solid var(--line); color: var(--ink-2); }
 
-    .st-key-card_A { border-top: 4px solid var(--saffron) !important; }
-    .st-key-card_B { border-top: 4px solid var(--indigo) !important; transition: transform .5s; }
+    .st-key-card_A, .st-key-card_B { background: var(--surface); border-radius: 18px !important; border-color: var(--line) !important; }
+    .st-key-card_A { border-top: 3px solid var(--ink) !important; }
+    .st-key-card_B { border-top: 3px solid var(--accent) !important; transition: transform .5s; }
     .table-mode .st-key-card_B, body:has(.table-on) .st-key-card_B { transform: rotate(180deg); }
     .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-    .avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-      color: white; font-weight: 800; font-size: 1.2rem; flex: none; }
-    .avatar.a { background: linear-gradient(135deg, #ff9a4d, var(--saffron)); }
-    .avatar.b { background: linear-gradient(135deg, #7c74ff, var(--indigo)); }
-    .who { font-weight: 800; font-size: 1.05rem; color: var(--ink); }
-    .native { color: var(--muted); font-size: 0.9rem; font-family: 'Noto Sans', sans-serif; }
-    .pill { display: inline-block; font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; margin: 2px 0; }
-    .pill.on { background: #e7f8ee; color: #137a3f; }
-    .pill.off { background: #f4f4f7; color: var(--muted); }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 600; font-size: 1rem; flex: none; }
+    .avatar.a { background: var(--ink); color: #fff; }
+    .avatar.b { background: var(--accent-soft); color: var(--accent-ink); }
+    .who { font-weight: 600; font-size: 1.02rem; color: var(--ink); }
+    .native { color: var(--muted); font-size: 0.88rem; font-family: 'Noto Sans', sans-serif; }
+    .pill { display: inline-block; font-size: 0.74rem; font-weight: 500; padding: 3px 10px; border-radius: 999px; margin: 2px 0; }
+    .pill.on { background: var(--ok-soft); color: var(--ok); }
+    .pill.off { background: var(--canvas-2); color: var(--muted); }
 
-    .inbox { border-radius: 14px; padding: 12px 14px; margin: 6px 0; font-family: 'Noto Sans', sans-serif; }
-    .inbox.a { background: var(--saffron-soft); } .inbox.b { background: var(--indigo-soft); }
+    .inbox { border-radius: 12px; padding: 12px 14px; margin: 6px 0; font-family: 'Noto Sans', sans-serif; border: 1px solid var(--line-2); }
+    .inbox.a { background: var(--canvas); } .inbox.b { background: var(--accent-soft); border-color: transparent; }
     .inbox .from { font-size: .74rem; color: var(--muted); }
-    .inbox .msg { font-size: 1.2rem; font-weight: 600; margin-top: 3px; line-height: 1.35; color: var(--ink); }
+    .inbox .msg { font-size: 1.15rem; font-weight: 500; margin-top: 3px; line-height: 1.4; color: var(--ink); }
 
     .facts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .fact { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--alert-soft);
-      color: var(--alert); border: 1px solid #ffd0ca; font-family: 'Noto Sans', sans-serif; }
-    .now .fact { background: rgba(255,255,255,.95); border-color: transparent; }
+    .fact { font-size: .76rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--alert-soft);
+      color: var(--alert); font-family: 'Noto Sans', sans-serif; }
+    .now .fact { background: rgba(255,255,255,.12); color: #FFD9D4; }
 
-    .now { border-radius: 20px; padding: 20px 24px; margin: 14px 0 8px; color: white;
-      background: linear-gradient(120deg, var(--saffron), #e0458f 50%, var(--indigo)); }
-    .now .label { font-size: 0.76rem; opacity: 0.88; text-transform: uppercase; letter-spacing: 1px; }
-    .now .text { font-size: clamp(1.3rem, 4vw, 1.6rem); font-weight: 600; line-height: 1.35; margin: 6px 0; font-family: 'Noto Sans', sans-serif; }
-    .now .orig { font-size: 0.92rem; opacity: 0.88; font-family: 'Noto Sans', sans-serif; margin-top: 6px; }
-    .now .en { font-size: 0.88rem; opacity: 0.9; font-style: italic; margin-top: 4px; }
+    .now { border-radius: 18px; padding: 20px 24px; margin: 14px 0 8px; color: white; background: var(--ink); }
+    .now .label { font-size: 0.7rem; color: #A9AEB8; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+    .now .text { font-size: clamp(1.3rem, 4vw, 1.6rem); font-weight: 500; line-height: 1.4; margin: 8px 0 6px; font-family: 'Noto Sans', sans-serif; }
+    .now .orig { font-size: 0.9rem; color: #C5C9D1; font-family: 'Noto Sans', sans-serif; margin-top: 6px; }
+    .now .en { font-size: 0.86rem; color: #C5C9D1; margin-top: 4px; }
 
     .row { display: flex; margin: 10px 0; } .row.b { justify-content: flex-end; }
-    .bubble { max-width: 80%; padding: 12px 16px; border-radius: 18px; border: 1px solid var(--line); }
-    .row.a .bubble { background: var(--saffron-soft); border-color: var(--saffron-line); border-top-left-radius: 4px; }
-    .row.b .bubble { background: var(--indigo-soft); border-color: var(--indigo-line); border-top-right-radius: 4px; }
+    .bubble { max-width: 80%; padding: 12px 15px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+    .row.a .bubble { border-top-left-radius: 6px; }
+    .row.b .bubble { background: var(--canvas-2); border-color: var(--line-2); border-top-right-radius: 6px; }
     .bubble .orig { font-size: 0.85rem; color: var(--muted); font-family: 'Noto Sans', sans-serif; }
-    .bubble .trans { font-size: 1.1rem; color: var(--ink); margin-top: 4px; font-family: 'Noto Sans', sans-serif; }
-    .bubble .en { font-size: .82rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+    .bubble .trans { font-size: 1.08rem; color: var(--ink); margin-top: 4px; font-family: 'Noto Sans', sans-serif; }
+    .bubble .en { font-size: .82rem; color: var(--ink-2); margin-top: 6px; }
     .bubble .meta { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
 
-    .voicecmd { font-size: .86rem; color: var(--ink); background: #fffaf3; border: 1px dashed var(--saffron-line);
+    .voicecmd { font-size: .86rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
       border-radius: 14px; padding: 10px 14px; margin: 4px 0 12px; line-height: 1.9; }
-    .voicecmd span { display: inline-block; background: white; border: 1px solid var(--line); border-radius: 999px;
+    .voicecmd span { display: inline-block; background: var(--canvas); border: 1px solid var(--line-2); border-radius: 999px;
       padding: 1px 10px; margin: 0 4px; font-family: 'Noto Sans', sans-serif; }
-    .empty { text-align: center; color: var(--muted); padding: 24px; border: 2px dashed var(--line); border-radius: 18px; margin-top: 10px; }
-    .foot { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 30px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; border: 1px dashed var(--line); border-radius: 16px;
+      margin-top: 10px; background: var(--surface); }
+    .foot { text-align: center; color: var(--faint); font-size: 0.78rem; margin-top: 30px; }
 
-    .landing { text-align: center; padding: 34px 22px 24px; border-radius: 28px; border: 1px solid var(--line);
-      margin-bottom: 26px; background: radial-gradient(900px 400px at 0% 0%, #ffe2cc 0, transparent 55%),
-        radial-gradient(800px 400px at 100% 100%, #dcdcff 0, transparent 55%), #fffdfb; }
-    .landing .eyebrow { font-weight: 800; font-size: 1rem; color: var(--ink); letter-spacing: -.2px; }
-    .landing .dev, .landing .grad { background: linear-gradient(90deg, var(--saffron), var(--indigo));
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    .landing h1 { font-size: clamp(1.9rem, 5.2vw, 3rem); font-weight: 800; letter-spacing: -1.4px; line-height: 1.1;
-      color: var(--ink); margin: 10px auto 10px; padding: 0; max-width: 760px; }
-    .landing .sub { color: var(--muted); font-size: 1.05rem; line-height: 1.55; max-width: 680px; margin: 0 auto 22px; }
-    .modes { display: grid; gap: 14px; text-align: left; max-width: 880px; margin: 0 auto; }
-    .modes.two { grid-template-columns: 1.15fr 1fr; }
+    .landing { padding: 8px 4px 8px; margin-bottom: 34px; }
+    .landing .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; color: var(--ink-2);
+      border: 1px solid var(--line); background: var(--surface); padding: 5px 12px; border-radius: 999px; }
+    .landing .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--saffron); }
+    .landing .brandline { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+    .landing .brandline b { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; color: var(--ink); }
+    .landing .brandline span { color: var(--faint); font-size: .82rem; }
+    .landing h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5.6vw, 4rem); letter-spacing: -.02em;
+      line-height: 1.02; color: var(--ink); margin: 18px 0 14px; padding: 0; max-width: 780px; }
+    .landing h1 em { color: var(--accent); }
+    .landing .sub { color: var(--muted); font-size: 1.06rem; line-height: 1.6; max-width: 640px; margin: 0 0 28px; }
+    .modes { display: grid; gap: 14px; max-width: 980px; }
+    .modes.two { grid-template-columns: 1.2fr 1fr; }
     @media (max-width: 720px) { .modes.two { grid-template-columns: 1fr; } }
-    a.mode { display: flex; flex-direction: column; gap: 6px; border-radius: 22px; padding: 20px 22px;
+    a.mode { display: flex; flex-direction: column; gap: 8px; border-radius: 20px; padding: 24px 24px 22px;
       text-decoration: none !important; transition: transform .15s, box-shadow .15s; }
     a.mode:hover { transform: translateY(-2px); }
-    a.mode h3 { margin: 4px 0 0; padding: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.4px; }
-    a.mode p { margin: 0; font-size: .93rem; line-height: 1.5; }
-    a.mode .tag { align-self: flex-start; font-size: .7rem; font-weight: 800; letter-spacing: .08em;
+    a.mode h3 { margin: 2px 0 0; padding: 0; font-family: var(--serif); font-weight: 400; font-size: 1.75rem; letter-spacing: -.01em; line-height: 1.1; }
+    a.mode p { margin: 0; font-size: .92rem; line-height: 1.55; }
+    a.mode .tag { align-self: flex-start; font-size: .68rem; font-weight: 600; letter-spacing: .09em;
       text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
-    a.mode .cta { margin-top: auto; padding-top: 10px; font-weight: 800; }
-    a.mode.call { color: #fff !important; background: linear-gradient(160deg, #2a2363, #1b1640);
-      box-shadow: 0 18px 40px -22px rgba(40, 30, 110, .8); position: relative; overflow: hidden; }
-    a.mode.call::after { content: ""; position: absolute; right: -80px; bottom: -110px; width: 260px; height: 260px;
-      background: radial-gradient(circle, rgba(255,122,26,.35), transparent 70%); }
-    a.mode.call h3, a.mode.call p { color: #fff; } a.mode.call p { opacity: .82; }
-    a.mode.call .tag { background: var(--saffron); color: #fff; }
-    a.mode.call .cta { color: #ffb27a; }
-    a.mode.f2f { color: var(--ink) !important; background: #fff; border: 1px solid var(--line); }
+    a.mode .cta { margin-top: auto; padding-top: 12px; font-weight: 600; font-size: .92rem; }
+    a.mode.call { color: #fff !important; background: var(--ink); box-shadow: 0 24px 50px -28px rgba(16, 19, 24, .75); }
+    a.mode.call h3 { color: #fff; } a.mode.call p { color: #C5C9D1; }
+    a.mode.call .tag { background: rgba(255,255,255,.1); color: #fff; }
+    a.mode.call .cta { color: #fff; }
+    a.mode.f2f { color: var(--ink) !important; background: var(--surface); border: 1px solid var(--line); }
     a.mode.f2f h3 { color: var(--ink); } a.mode.f2f p { color: var(--muted); }
-    a.mode.f2f .tag { background: var(--indigo-soft); color: var(--indigo); }
-    a.mode.f2f .cta { color: var(--indigo); }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 880px; margin: 18px auto 0; }
-    @media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
-    .stats div { background: rgba(255,255,255,.75); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px; }
-    .stats b { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -.5px; color: var(--ink); }
-    .stats span { display: block; font-size: .76rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-    a.measured { display: inline-block; margin-top: 14px; font-size: .84rem; font-weight: 700; color: var(--indigo) !important; }
+    a.mode.f2f .tag { background: var(--canvas-2); color: var(--ink-2); }
+    a.mode.f2f .cta { color: var(--accent); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 980px; margin: 30px 0 0;
+      border-top: 1px solid var(--line); padding-top: 20px; }
+    @media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; row-gap: 18px; } }
+    .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1; color: var(--ink); }
+    .stats span { display: block; font-size: .78rem; color: var(--muted); line-height: 1.4; margin-top: 6px; padding-right: 14px; }
+    a.measured { display: inline-block; margin-top: 18px; font-size: .84rem; font-weight: 600; color: var(--accent) !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -217,7 +221,7 @@ RESULTS_URL = "https://github.com/parafoxxx/SARAVAM-hAckon/blob/main/eval/RESULT
 call_card = f"""
     <a class="mode call" href="{html.escape(call_url())}" target="_blank" rel="noopener">
       <span class="tag">New · Live call</span>
-      <h3>📞 Call a doctor from anywhere</h3>
+      <h3>Call a doctor from anywhere</h3>
       <p>Start a call and send the link on WhatsApp, or call the patient's basic phone. Both just talk;
         each hears the other in their own language and voice. Doses are read back and confirmed before
         they're spoken, and the patient gets medicine reminders and a voice note after the call.</p>
@@ -226,8 +230,9 @@ call_card = f"""
 st.markdown(
     f"""
     <div class="landing">
-      <div class="eyebrow"><span class="dev">एक आवाज़</span> · Ek Awaaz</div>
-      <h1>Talk to a doctor <span class="grad">in your own language.</span></h1>
+      <div class="brandline"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101318"/><g stroke-linecap="round" stroke-width="2.6"><path d="M9 13v6" stroke="#fff"/><path d="M13.5 10v12" stroke="#fff"/><path d="M18 7.5v17" stroke="#E07A2B"/><path d="M22.5 11v10" stroke="#fff"/></g></svg><b>Ek Awaaz</b><span>एक आवाज़</span></div>
+      <span class="eyebrow">Live medical interpreter · 22 Indian languages</span>
+      <h1>Talk to a doctor<br><em>in your own language.</em></h1>
       <p class="sub">A live medical interpreter for India's languages. You speak yours, they hear theirs,
         <b>in your own voice</b>, a couple of seconds after you pause. Doses, timings and warnings are
         checked and highlighted so nothing critical is lost in translation.</p>
@@ -235,7 +240,7 @@ st.markdown(
         {call_card}
         <a class="mode f2f" href="#face-to-face" target="_self">
           <span class="tag">Face to face</span>
-          <h3>🤝 Same room, one phone</h3>
+          <h3>Same room, one phone</h3>
           <p>Tap the mic and speak, the other person hears it in their language. Also reads prescriptions
             and forms aloud.</p>
           <span class="cta">Use it below ↓</span>
@@ -253,7 +258,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 # A native heading, because Streamlit strips id attributes from raw HTML and the card links to this anchor.
-st.subheader("🤝 Face-to-face interpreter", anchor="face-to-face")
+st.subheader("Face-to-face interpreter", anchor="face-to-face")
 st.caption("For two people in the same room. Pick the languages, tap a mic, speak.")
 
 ss = st.session_state
@@ -272,15 +277,15 @@ with top_l:
     scenario = st.pills("Scenario", list(SCENARIOS), default="doctor", format_func=SCENARIOS.get,
                         label_visibility="collapsed", key="scenario") or "general"
 with top_r:
-    table_mode = st.toggle("📱 Face-to-face table mode", key="table_mode")
+    table_mode = st.toggle("Face-to-face table mode", key="table_mode")
 if table_mode:
     st.markdown('<span class="table-on"></span>', unsafe_allow_html=True)
 
 st.markdown(
-    """<div class="voicecmd">🎙️ <b>Voice commands</b>: tap any mic and say
+    """<div class="voicecmd"><b>Voice commands</b>: tap any mic and say
     <span>“Ek Awaaz, summary banao”</span><span>“Ek Awaaz, WhatsApp pe bhejo”</span>
     <span>“Ek Awaaz, table mode”</span><span>“Ek Awaaz, naya conversation”</span>
-    · 🚑 emergencies and 📅 📍 actions are detected automatically</div>""",
+    · emergencies and actions are detected automatically</div>""",
     unsafe_allow_html=True,
 )
 
@@ -302,7 +307,7 @@ for i, (person, default) in enumerate((("A", AUTO), ("B", "Tamil"))):
         choice = st.selectbox("Language", options, index=options.index(default), key=f"lang_{person}",
                               label_visibility="collapsed")
         if person in ss.voices:
-            st.markdown('<span class="pill on">🧬 Voice captured · replies sound like you</span>', unsafe_allow_html=True)
+            st.markdown('<span class="pill on">Voice captured · replies sound like you</span>', unsafe_allow_html=True)
         else:
             st.markdown('<span class="pill off">Your first message becomes your voice (speak 5+ sec)</span>',
                         unsafe_allow_html=True)
@@ -342,27 +347,27 @@ for person, (lang, clip) in people.items():
             if not original.strip():
                 status.update(label="Didn't catch that. Try again a little louder.", state="error")
                 continue
-            st.write(f"🎧 Heard {lang} ({t1 - t0:.1f}s): {original}")
+            st.write(f"Heard {lang} ({t1 - t0:.1f}s): {original}")
             spoken_command = sarvam.detect_command(original)
             if spoken_command:
                 ss.pending_command = spoken_command
-                status.update(label=f"🎙️ Voice command: {COMMAND_LABELS[spoken_command]}", state="complete",
+                status.update(label=f"Voice command: {COMMAND_LABELS[spoken_command]}", state="complete",
                               expanded=False)
                 continue
             translated, facts, english, extras = sarvam.translate(client, original, lang, other_lang, ss.turns, scenario)
             t2 = time.time()
             if extras["command"]:
                 ss.pending_command = extras["command"]
-                status.update(label=f"🎙️ Voice command: {COMMAND_LABELS[extras['command']]}", state="complete",
+                status.update(label=f"Voice command: {COMMAND_LABELS[extras['command']]}", state="complete",
                               expanded=False)
                 continue
-            st.write(f"🧠 Interpreted ({t2 - t1:.1f}s): {translated}")
+            st.write(f"Interpreted ({t2 - t1:.1f}s): {translated}")
             ref_audio, ref_text = ss.voices.get(person, (audio, original))
             speech_b64, cloned = sarvam.speak(client, translated, other_lang, ref_audio, ref_text)
             t3 = time.time()
-            st.write(f"{'🧬 Spoken in Person ' + person + chr(39) + 's voice' if cloned else '🔈 Spoken (standard voice)'} "
+            st.write(f"{'Spoken in Person ' + person + chr(39) + 's voice' if cloned else 'Spoken (standard voice)'} "
                      f"({t3 - t2:.1f}s)")
-            status.update(label=f"{label.replace('detecting language', '✨ ' + lang)} · done in {t3 - t0:.1f}s",
+            status.update(label=f"{label.replace('detecting language', '' + lang)} · done in {t3 - t0:.1f}s",
                           state="complete", expanded=False)
         except Exception as e:
             status.update(label=f"Something went wrong: {e}", state="error")
@@ -381,7 +386,7 @@ for person, (lang, clip) in people.items():
 # Voice commands ("Ek Awaaz, summary banao") run here, after the turn loop.
 command = ss.pop("pending_command", None)
 if command:
-    st.toast(f"🎙️ Voice command: {COMMAND_LABELS[command]}")
+    st.toast(f"Voice command: {COMMAND_LABELS[command]}")
     if command == "reset":
         reset_conversation()
     elif command == "table_mode":
@@ -399,7 +404,7 @@ if command:
 # Once there is a summary, a big WhatsApp button stays at the top on every rerun.
 if ss.get("summary") and ss.turns:
     wa_url = "https://wa.me/?text=" + quote(f"Ek Awaaz · {SCENARIOS[scenario]} summary\n\n{ss.summary}")
-    st.link_button("📲 Send summary on WhatsApp", wa_url, type="primary", use_container_width=True)
+    st.link_button("Send summary on WhatsApp", wa_url, type="primary", use_container_width=True)
     if ss.pop("auto_open_wa", False):
         # Try to open WhatsApp straight away. Browsers allow this only shortly after a tap (the mic tap),
         # so the big button above stays as the fallback.
@@ -418,7 +423,7 @@ if ss.get("summary") and ss.turns:
                 </script>"""
             )
 
-with st.expander("📄 Show a document: prescription, rent agreement, bank form", expanded=False):
+with st.expander("Show a document: prescription, rent agreement, bank form", expanded=False):
     d1, d2, d3 = st.columns([1, 1, 1])
     giver = d1.radio("Who is handing it over?", ["A", "B"], index=1, horizontal=True,
                      format_func=lambda p: f"Person {p}", key="doc_giver")
@@ -429,21 +434,21 @@ with st.expander("📄 Show a document: prescription, rent agreement, bank form"
                 unsafe_allow_html=True)
     doc = st.file_uploader("Photo or PDF of the document", type=["png", "jpg", "jpeg", "pdf"],
                            key=f"doc_{ss['round']}")
-    if doc and st.button(f"🔍 Read & explain to Person {receiver}", type="primary", use_container_width=True):
+    if doc and st.button(f"Read & explain to Person {receiver}", type="primary", use_container_width=True):
         if receiver_lang == "Auto":
             st.warning(f"Pick Person {receiver}'s language first.")
         else:
-            with st.status(f"📄 Reading document → {receiver_lang}", expanded=True) as status:
+            with st.status(f"Reading document → {receiver_lang}", expanded=True) as status:
                 try:
                     t0 = time.time()
                     text = sarvam.read_document(client, doc.getvalue(), doc.name, doc_lang)
                     t1 = time.time()
                     if not text:
                         raise ValueError("No text found in the document. Try a clearer photo.")
-                    st.write(f"👁️ Sarvam Vision read the document ({t1 - t0:.1f}s)")
+                    st.write(f"Sarvam Vision read the document ({t1 - t0:.1f}s)")
                     explanation, facts = sarvam.explain_document(client, text, receiver_lang, scenario)
                     t2 = time.time()
-                    st.write(f"🧠 Explained in {receiver_lang} ({t2 - t1:.1f}s)")
+                    st.write(f"Explained in {receiver_lang} ({t2 - t1:.1f}s)")
                     ref_audio, ref_text = ss.voices.get(giver, (None, None))
                     if ref_audio:
                         speech_b64, cloned = sarvam.speak(client, explanation, receiver_lang, ref_audio, ref_text)
@@ -452,12 +457,12 @@ with st.expander("📄 Show a document: prescription, rent agreement, bank form"
                                                             model="bulbul:v3")
                         speech_b64, cloned = res.audios[0], False
                     t3 = time.time()
-                    status.update(label=f"📄 Document explained in {receiver_lang} · {t3 - t0:.1f}s", state="complete",
+                    status.update(label=f"Document explained in {receiver_lang} · {t3 - t0:.1f}s", state="complete",
                                   expanded=False)
                 except Exception as e:
                     status.update(label=f"Couldn't read the document: {e}", state="error")
                     st.stop()
-            ss.turns.append({"who": giver, "original": "📄 " + text[:400] + ("…" if len(text) > 400 else ""),
+            ss.turns.append({"who": giver, "original": "" + text[:400] + ("…" if len(text) > 400 else ""),
                              "translated": explanation, "english": "", "facts": facts, "src": f"document ({doc_lang})",
                              "tgt": receiver_lang, "cloned": cloned, "secs": t3 - t0})
             ss.latest = sarvam.b64decode(speech_b64)
@@ -476,13 +481,13 @@ if ss.turns:
             unsafe_allow_html=True,
         )
     if last.get("emergency"):
-        st.error(f"🚑 **Emergency detected** in what Person {last['who']} said. Get help now.", icon="🚨")
+        st.error(f"**Emergency detected** in what Person {last['who']} said. Get help now.", icon="🚨")
         e1, e2 = st.columns(2)
-        e1.link_button("🚑 Call 108 · Ambulance", "tel:108", type="primary", use_container_width=True)
+        e1.link_button("Call 108 · Ambulance", "tel:108", type="primary", use_container_width=True)
         e2.link_button("🆘 Call 112 · Emergency", "tel:112", use_container_width=True)
     links = [l for l in (sarvam.action_link(a) for a in last.get("actions", [])) if l]
     if links:
-        st.markdown("**⚡ One-tap actions from what was said**")
+        st.markdown("**One-tap actions from what was said**")
         for col, (label, url) in zip(st.columns(len(links)), links):
             col.link_button(label, url, use_container_width=True)
     if ss.latest:
@@ -491,7 +496,7 @@ if ss.turns:
     st.markdown("#### Conversation")
     for t in reversed(ss.turns):
         side = t["who"].lower()
-        voice = "🧬 cloned voice" if t["cloned"] else "🔈 standard voice"
+        voice = "cloned voice" if t["cloned"] else "standard voice"
         en = (f'<div class="en">🇬🇧 {esc(t["english"])}</div>'
               if t["english"] and "English" not in (t["src"], t["tgt"]) else "")
         st.markdown(
@@ -503,16 +508,16 @@ if ss.turns:
         )
 
     c1, c2 = st.columns(2)
-    if c1.button("📝 Summarize in both languages", use_container_width=True, type="primary"):
+    if c1.button("Summarize in both languages", use_container_width=True, type="primary"):
         with st.spinner("Sarvam-105B is summarizing..."):
             langs = [people[p][0] if people[p][0] != "Auto" else "Hindi" for p in ("A", "B")]
             ss.summary = sarvam.summarize(client, ss.turns, langs[0], langs[1], scenario)
-    if c2.button("🔄 New conversation", use_container_width=True):
+    if c2.button("New conversation", use_container_width=True):
         reset_conversation()
 
     if ss.get("summary"):
         with st.container(border=True):
-            st.markdown(f"##### 📝 {SCENARIOS[scenario]} · summary")
+            st.markdown(f"##### {SCENARIOS[scenario]} · summary")
             st.markdown(ss.summary)
         lines = [f"Ek Awaaz · {SCENARIOS[scenario]} · {datetime.now():%d %b %Y %H:%M}", ""]
         for t in ss.turns:
@@ -524,15 +529,15 @@ if ss.turns:
             lines.append("")
         lines += ["Summary", ss.summary]
         if ss.get("share_now"):
-            st.success("🎙️ Summary ready. Tap **📲 Send on WhatsApp** below.")
+            st.success("Summary ready. Tap **Send on WhatsApp** below.")
         s1, s2 = st.columns(2)
-        s1.link_button("📲 Send on WhatsApp", use_container_width=True,
+        s1.link_button("Send on WhatsApp", use_container_width=True,
                        url="https://wa.me/?text=" + quote(f"Ek Awaaz · {SCENARIOS[scenario]} summary\n\n{ss.summary}"))
-        s2.download_button("⬇️ Download transcript", "\n".join(lines), file_name="ek-awaaz-transcript.txt",
+        s2.download_button("Download transcript", "\n".join(lines), file_name="ek-awaaz-transcript.txt",
                            use_container_width=True)
 else:
     st.markdown(
-        """<div class="empty">👆 Pick a scenario and languages (or ✨ Auto-detect), tap the mic and speak.<br>
+        """<div class="empty">Pick a scenario and languages (or Auto-detect), tap the mic and speak.<br>
         The other person hears it in their language, <b>in your voice</b>.</div>""",
         unsafe_allow_html=True,
     )

@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulated basic phone · Ek Awaaz Call</title>
-<meta name="theme-color" content="#1b1640">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17152b; display: grid; place-items: center;
-    padding: 18px 14px; background: radial-gradient(900px 500px at 0% 0%, #ffe3cf 0, transparent 60%),
-      radial-gradient(900px 600px at 100% 100%, #dedcff 0, transparent 60%), #f7f6fb; }
+  body { font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif; color: #101318; display: grid; place-items: center;
+    padding: 18px 14px; background: #F7F6F2; -webkit-font-smoothing: antialiased; }
   button { font: inherit; cursor: pointer; }
   .wrap { width: 100%; max-width: 340px; }
-  .note { font-size: .8rem; line-height: 1.45; color: #4b4a63; background: #fff; border: 1px solid #ebe9f2;
-    border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; }
-  .note b { color: #17152b; }
-  .phone { background: linear-gradient(170deg, #34314a, #1d1b2b); border-radius: 44px 44px 56px 56px; padding: 22px 20px 26px;
+  .head { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.6rem; line-height: 1.1; margin: 0 0 6px; text-align: center; }
+  .note { font-size: .8rem; line-height: 1.5; color: #636A77; text-align: center; margin: 0 4px 18px; }
+  .note b { color: #101318; font-weight: 600; }
+  .phone { background: linear-gradient(170deg, #2C3038, #15171C); border-radius: 44px 44px 56px 56px; padding: 22px 20px 26px;
     box-shadow: 0 30px 60px -25px rgba(20, 16, 60, .7), inset 0 2px 0 rgba(255,255,255,.12); }
   .speaker { width: 64px; height: 6px; border-radius: 6px; background: #0d0c16; margin: 0 auto 14px; }
   .screen { background: linear-gradient(180deg, #b9d7a6, #9fc28b); border-radius: 12px; padding: 12px 12px 10px; min-height: 168px;
@@ -30,24 +31,24 @@
   .meter { display: flex; gap: 3px; justify-content: center; margin-top: 8px; height: 14px; align-items: flex-end; }
   .meter i { width: 6px; background: #1d2b14; border-radius: 2px; height: 3px; opacity: .3; transition: height .08s, opacity .08s; }
   .calls { display: flex; justify-content: space-between; margin: 18px 6px 14px; }
-  .round { width: 74px; height: 50px; border: 0; border-radius: 22px; font-size: 1.4rem; color: #fff;
+  .round { display: grid; place-items: center; width: 74px; height: 50px; border: 0; border-radius: 22px; font-size: 1.4rem; color: #fff;
     box-shadow: 0 6px 14px -6px rgba(0,0,0,.6); }
-  .green { background: #1fa855; } .red { background: #d23a2b; }
+  .green { background: #15803D; } .red { background: #B42318; }
   .green.ring { animation: ring 1s infinite; }
   @keyframes ring { 50% { box-shadow: 0 0 0 10px rgba(31,168,85,.25); } }
   .round:disabled { opacity: .35; cursor: default; animation: none; }
   .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .keys span { background: linear-gradient(180deg, #4a4663, #3a3750); color: #e9e7f5; border-radius: 14px; text-align: center;
+  .keys span { background: linear-gradient(180deg, #3A3F49, #2C3038); color: #ECEAE4; border-radius: 14px; text-align: center;
     padding: 9px 0 7px; font-weight: 700; font-size: 1.05rem; line-height: 1; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
   .keys small { display: block; font-size: .55rem; opacity: .6; font-weight: 600; margin-top: 3px; letter-spacing: .1em; }
-  .brand { text-align: center; color: #8d89a8; font-size: .7rem; letter-spacing: .2em; margin-top: 14px; font-weight: 700; }
+  .brand { text-align: center; color: #8A8F99; font-size: .7rem; letter-spacing: .2em; margin-top: 14px; font-weight: 700; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="note">📱 <b>Simulated basic phone.</b> It joins the call the same way a real phone call through Twilio
-    does: phone-quality audio (8 kHz μ-law), and it hears only the translation, never the other person's
-    original voice. Use earphones if the other screen is in the same room.</div>
+  <h1 class="head">A basic phone, simulated</h1>
+  <p class="note">It joins the call exactly as a real phone call through Twilio does: <b>phone-quality audio</b>
+    (8 kHz μ-law), and it hears <b>only the translation</b>. Use earphones if the other screen is in the same room.</p>
   <div class="phone">
     <div class="speaker"></div>
     <div class="screen">
@@ -58,8 +59,8 @@
       <div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="calls">
-      <button class="round green ring" id="answer" aria-label="Answer">📞</button>
-      <button class="round red" id="hangup" aria-label="Hang up">📞</button>
+      <button class="round green ring" id="answer" aria-label="Answer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+      <button class="round red" id="hangup" aria-label="Hang up"><span style="display:inline-block;transform:rotate(135deg)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></button>
     </div>
     <div class="keys">
       <span>1<small>&nbsp;</small></span><span>2<small>ABC</small></span><span>3<small>DEF</small></span>
