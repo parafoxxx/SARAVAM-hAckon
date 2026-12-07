@@ -218,8 +218,9 @@ call_card = f"""
     <a class="mode call" href="{html.escape(call_url())}" target="_blank" rel="noopener">
       <span class="tag">New · Live call</span>
       <h3>📞 Call a doctor from anywhere</h3>
-      <p>Start a call and send the link on WhatsApp. Both just talk, hands-free. Each hears the other in
-        their own language, in the speaker's own voice.</p>
+      <p>Start a call and send the link on WhatsApp, or call the patient's basic phone. Both just talk;
+        each hears the other in their own language and voice. Doses are read back and confirmed before
+        they're spoken, and the patient gets medicine reminders and a voice note after the call.</p>
       <span class="cta">Start a live call →</span>
     </a>""" if call_url() else ""
 st.markdown(
@@ -244,7 +245,7 @@ st.markdown(
         <div><b>99.8%</b><span>of critical facts kept in 152 test translations</span></div>
         <div><b>0</b><span>doses, timings or warnings changed</span></div>
         <div><b>2–3 s</b><span>from your pause to them hearing it</span></div>
-        <div><b>12</b><span>Indian languages, detected automatically</span></div>
+        <div><b>22</b><span>Indian languages on calls, 12 spoken aloud</span></div>
       </div>
       <a class="measured" href="{RESULTS_URL}" target="_blank" rel="noopener">How these numbers were measured →</a>
     </div>

@@ -15,3 +15,12 @@ services:
         value: 3.12.8
       - key: FACE_TO_FACE_URL  # the Streamlit app; shown as "Same room?" on the start page
         value: https://saravam-hackon-mgnov3vtemdfbm2uwu6vpt.streamlit.app/
+      # Optional: phone calls through Twilio (see call/README.md). Leave empty to hide the phone features.
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: PUBLIC_URL  # e.g. https://ek-awaaz-call.onrender.com
+        sync: false

@@ -3,7 +3,9 @@
 Both simulated browsers stream audio continuously (silence when quiet), like the real client.
 Person A (patient) says a few synthesized sentences, then person B (doctor) replies. Checks that
 each side receives the other's original voice, the translation text and the translated speech,
-and prints the latency of every turn.
+and prints the latency of every turn. The doctor's dose sentence must come back for confirmation
+first (the safety check); the simulated doctor approves it. Then asks for the documents: summary,
+prescription, clinical note, the FHIR health record and the voice note.
 
 Run the server first (uvicorn call.server:app --port 8000), then:
   python call/sim.py [--url http://localhost:8000] [--a Hindi] [--b Tamil]
@@ -56,15 +58,16 @@ async def run(url, lang_a, lang_b):
     ws_url = url.replace("http", "ws", 1) + f"/ws/{room}"
     print(f"room {room}: A speaks {lang_a}, B speaks {lang_b}")
 
-    got = {w: {"original": 0, "translated": 0, "turns": 0} for w in "ab"}
+    got = {w: {"original": 0, "translated": 0, "turns": 0, "confirms": 0} for w in "ab"}
+    docs = asyncio.get_running_loop().create_future()
     start = time.time()
 
     def log(text):
         print(f"{time.time() - start:6.2f}s {text}")
 
     async with websockets.connect(ws_url, max_size=None) as a, websockets.connect(ws_url, max_size=None) as b:
-        await a.send(json.dumps({"lang": lang_a, "name": "Ravi", "voice": "male"}))
-        await b.send(json.dumps({"lang": lang_b, "name": "Dr Meena", "voice": "female"}))
+        await a.send(json.dumps({"lang": lang_a, "name": "Ravi", "voice": "male", "role": "patient"}))
+        await b.send(json.dumps({"lang": lang_b, "name": "Dr Meena", "voice": "female", "role": "doctor"}))
         sockets = {"a": a, "b": b}
         queues = {"a": asyncio.Queue(), "b": asyncio.Queue()}
 
@@ -75,9 +78,21 @@ async def run(url, lang_a, lang_b):
                     continue
                 msg = json.loads(m)
                 t = msg["type"]
-                if t == "turn" and msg["slot"] != who:
+                if t == "turn" and msg["slot"] != who and msg.get("status") == "sent":
                     got[who]["turns"] += 1
-                    log(f"{who.upper()} reads: {msg['translated']}  (said: {msg['original']})  facts={msg['facts']}")
+                    log(f"{who.upper()} reads: {msg['translated']}  (said: {msg['original']})  facts={msg['facts']}"
+                        f"  checked={msg.get('checked')} confirmed={msg.get('confirmed', False)}")
+                elif t == "turn" and msg["slot"] != who and msg.get("status") == "held":
+                    log(f"{who.upper()} sees a held turn (being checked)")
+                elif t == "confirm":
+                    got[who]["confirms"] += 1
+                    log(f"{who.upper()} asked to confirm ({msg['reason']}): readback={msg['readback']!r} "
+                        f"issues={msg['issues']} facts={msg['facts']}")
+                    await sockets[who].send(json.dumps({"type": "confirm", "id": msg["id"], "ok": True}))
+                elif t == "cancelled":
+                    log(f"{who.upper()} cancelled: {msg}")
+                elif t == "documents" and who == "a" and not docs.done():
+                    docs.set_result(msg)
                 elif t == "metrics" and who == "a":
                     log("   latency: " + ", ".join(f"{k} {v:.2f}s" for k, v in msg.items() if isinstance(v, float)))
                 elif t in ("voice", "notice", "error"):
@@ -97,14 +112,33 @@ async def run(url, lang_a, lang_b):
             for i in range(0, len(pcm), CHUNK):
                 queues[who].put_nowait(pcm[i:i + CHUNK])
             await asyncio.sleep(len(pcm) / 32000 + 7)  # speech, then time for the translation to play
+        log("asking for the documents")
+        await a.send(json.dumps({"type": "documents"}))
+        d = await asyncio.wait_for(docs, 120)
+        log("documents ready")
         for t in tasks:
             t.cancel()
+
+    print("\n--- summary ---\n" + d["summary"])
+    rx = d["prescription"] or {}
+    print("\n--- prescription ---\n" + json.dumps({k: rx.get(k) for k in ("medicines", "warnings", "follow_up")},
+                                                ensure_ascii=False, indent=1))
+    print(f"patient text ({rx.get('patient_lang')}): {rx.get('patient_text')}")
+    print("\n--- clinical note ---\n" + d["note"])
+    fhir = json.loads(urllib.request.urlopen(f"{url}/api/rooms/{room}/fhir").read())
+    kinds = [e["resource"]["resourceType"] for e in fhir["entry"]]
+    print(f"\nFHIR {fhir['resourceType']} ({fhir['type']}): {kinds}")
+    note = urllib.request.urlopen(f"{url}/api/rooms/{room}/voice-note").read()
+    print(f"voice note: {len(note) / 32000:.1f}s of audio")
+    rx_ok = any("paracetamol" in m["name"].lower() for m in rx.get("medicines", []))
 
     for who, other in (("b", "A"), ("a", "B")):
         g = got[who]
         print(f"{who.upper()} received {g['original'] / 32000:.1f}s of {other}'s original voice, "
               f"{g['translated'] / 32000:.1f}s of translated speech, {g['turns']} translated turns.")
-    ok = all(got[w]["turns"] and got[w]["translated"] and got[w]["original"] for w in "ab")
+    print(f"doctor confirmed {got['b']['confirms']} dose turn(s); prescription has paracetamol: {rx_ok}")
+    ok = (all(got[w]["turns"] and got[w]["translated"] and got[w]["original"] for w in "ab")
+          and got["b"]["confirms"] >= 1 and rx_ok and fhir["type"] == "document" and len(note) > 32000)
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
 
