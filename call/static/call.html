@@ -56,6 +56,10 @@
   .primary:disabled { opacity: .6; cursor: wait; }
   .fine { color: var(--muted); font-size: .8rem; text-align: center; margin: 14px 0 0; line-height: 1.5; }
   .err { color: var(--alert); font-size: .9rem; margin-top: 12px; }
+  .f2f-link { display: flex; gap: 8px; align-items: center; margin-top: 18px; padding: 13px 16px; border-radius: 16px;
+    background: #f2f1ff; color: var(--ink); text-decoration: none; font-size: .92rem; }
+  .f2f-link span { margin-left: auto; color: var(--indigo); font-weight: 800; }
+  .f2f-link:hover { background: #eae8ff; }
 
   /* ---------- call ---------- */
   .call { display: grid; grid-template-rows: auto 1fr auto; height: 100%; max-width: 1100px; margin: 0 auto; }
@@ -209,6 +213,7 @@
       <p class="fine">Your translations are spoken in a copy of your own voice, made from your first few sentences.
         Nothing is recorded or stored after the call ends.</p>
     </form>
+    <a class="f2f-link" id="f2fLink" hidden>🤝 <b>Same room?</b> Use face-to-face mode on one phone <span>→</span></a>
   </div>
 </section>
 
@@ -372,6 +377,9 @@ function showStart() {
   let scenario = "doctor";
   seg($("sScenario"), SCENARIOS, scenario, (v) => (scenario = v));
   seg($("sVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
+  fetch("/api/languages").then((r) => r.json()).then((d) => {
+    if (d.face_to_face_url) { $("f2fLink").href = d.face_to_face_url; $("f2fLink").hidden = false; }
+  }).catch(() => {});
   $("startForm").onsubmit = async (e) => {
     e.preventDefault();
     me.name = $("sName").value.trim() || "Patient"; me.lang = $("sLang").value;

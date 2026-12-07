@@ -151,24 +151,45 @@ st.markdown(
       padding: 1px 10px; margin: 0 4px; font-family: 'Noto Sans', sans-serif; }
     .empty { text-align: center; color: var(--muted); padding: 24px; border: 2px dashed var(--line); border-radius: 18px; margin-top: 10px; }
     .foot { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 30px; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
-st.markdown(
-    """
-    <div class="hero">
-      <h1><span class="dev">एक आवाज़</span> · Ek Awaaz</h1>
-      <p>Speak your language. They hear theirs, <b>in your own voice.</b></p>
-      <div class="chips">
-        <span class="chip">🎧 Saaras v3 · auto-detects language</span>
-        <span class="chip">🧠 Sarvam-105B · context-aware interpreting</span>
-        <span class="chip">🧬 Voice Cloning · cross-lingual</span>
-        <span class="chip">🚨 Critical-fact alerts</span>
-        <span class="chip">🌏 12 Indian languages</span>
-      </div>
-    </div>
+    .landing { text-align: center; padding: 34px 22px 24px; border-radius: 28px; border: 1px solid var(--line);
+      margin-bottom: 26px; background: radial-gradient(900px 400px at 0% 0%, #ffe2cc 0, transparent 55%),
+        radial-gradient(800px 400px at 100% 100%, #dcdcff 0, transparent 55%), #fffdfb; }
+    .landing .eyebrow { font-weight: 800; font-size: 1rem; color: var(--ink); letter-spacing: -.2px; }
+    .landing .dev, .landing .grad { background: linear-gradient(90deg, var(--saffron), var(--indigo));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .landing h1 { font-size: clamp(1.9rem, 5.2vw, 3rem); font-weight: 800; letter-spacing: -1.4px; line-height: 1.1;
+      color: var(--ink); margin: 10px auto 10px; padding: 0; max-width: 760px; }
+    .landing .sub { color: var(--muted); font-size: 1.05rem; line-height: 1.55; max-width: 680px; margin: 0 auto 22px; }
+    .modes { display: grid; gap: 14px; text-align: left; max-width: 880px; margin: 0 auto; }
+    .modes.two { grid-template-columns: 1.15fr 1fr; }
+    @media (max-width: 720px) { .modes.two { grid-template-columns: 1fr; } }
+    a.mode { display: flex; flex-direction: column; gap: 6px; border-radius: 22px; padding: 20px 22px;
+      text-decoration: none !important; transition: transform .15s, box-shadow .15s; }
+    a.mode:hover { transform: translateY(-2px); }
+    a.mode h3 { margin: 4px 0 0; padding: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.4px; }
+    a.mode p { margin: 0; font-size: .93rem; line-height: 1.5; }
+    a.mode .tag { align-self: flex-start; font-size: .7rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+    a.mode .cta { margin-top: auto; padding-top: 10px; font-weight: 800; }
+    a.mode.call { color: #fff !important; background: linear-gradient(160deg, #2a2363, #1b1640);
+      box-shadow: 0 18px 40px -22px rgba(40, 30, 110, .8); position: relative; overflow: hidden; }
+    a.mode.call::after { content: ""; position: absolute; right: -80px; bottom: -110px; width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(255,122,26,.35), transparent 70%); }
+    a.mode.call h3, a.mode.call p { color: #fff; } a.mode.call p { opacity: .82; }
+    a.mode.call .tag { background: var(--saffron); color: #fff; }
+    a.mode.call .cta { color: #ffb27a; }
+    a.mode.f2f { color: var(--ink) !important; background: #fff; border: 1px solid var(--line); }
+    a.mode.f2f h3 { color: var(--ink); } a.mode.f2f p { color: var(--muted); }
+    a.mode.f2f .tag { background: var(--indigo-soft); color: var(--indigo); }
+    a.mode.f2f .cta { color: var(--indigo); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 880px; margin: 18px auto 0; }
+    @media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
+    .stats div { background: rgba(255,255,255,.75); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px; }
+    .stats b { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -.5px; color: var(--ink); }
+    .stats span { display: block; font-size: .76rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    a.measured { display: inline-block; margin-top: 14px; font-size: .84rem; font-weight: 700; color: var(--indigo) !important; }
+    </style>
     """,
     unsafe_allow_html=True,
 )
@@ -190,9 +211,49 @@ def call_url():
         return None
 
 
-if call_url():
-    st.link_button("📞 New: start a live call. Talk hands-free, they hear you in their language in about 2 s",
-                   call_url(), type="primary", use_container_width=True)
+RESULTS_URL = "https://github.com/parafoxxx/SARAVAM-hAckon/blob/main/eval/RESULTS.md"
+
+# Landing: the live call is the headline product; the face-to-face interpreter follows below.
+call_card = f"""
+    <a class="mode call" href="{html.escape(call_url())}" target="_blank" rel="noopener">
+      <span class="tag">New · Live call</span>
+      <h3>📞 Call a doctor from anywhere</h3>
+      <p>Start a call and send the link on WhatsApp. Both just talk, hands-free. Each hears the other in
+        their own language, in the speaker's own voice.</p>
+      <span class="cta">Start a live call →</span>
+    </a>""" if call_url() else ""
+st.markdown(
+    f"""
+    <div class="landing">
+      <div class="eyebrow"><span class="dev">एक आवाज़</span> · Ek Awaaz</div>
+      <h1>Talk to a doctor <span class="grad">in your own language.</span></h1>
+      <p class="sub">A live medical interpreter for India's languages. You speak yours, they hear theirs,
+        <b>in your own voice</b>, a couple of seconds after you pause. Doses, timings and warnings are
+        checked and highlighted so nothing critical is lost in translation.</p>
+      <div class="modes {'two' if call_card else 'one'}">
+        {call_card}
+        <a class="mode f2f" href="#face-to-face" target="_self">
+          <span class="tag">Face to face</span>
+          <h3>🤝 Same room, one phone</h3>
+          <p>Tap the mic and speak, the other person hears it in their language. Also reads prescriptions
+            and forms aloud.</p>
+          <span class="cta">Use it below ↓</span>
+        </a>
+      </div>
+      <div class="stats">
+        <div><b>99.8%</b><span>of critical facts kept in 152 test translations</span></div>
+        <div><b>0</b><span>doses, timings or warnings changed</span></div>
+        <div><b>2–3 s</b><span>from your pause to them hearing it</span></div>
+        <div><b>12</b><span>Indian languages, detected automatically</span></div>
+      </div>
+      <a class="measured" href="{RESULTS_URL}" target="_blank" rel="noopener">How these numbers were measured →</a>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+# A native heading, because Streamlit strips id attributes from raw HTML and the card links to this anchor.
+st.subheader("🤝 Face-to-face interpreter", anchor="face-to-face")
+st.caption("For two people in the same room. Pick the languages, tap a mic, speak.")
 
 ss = st.session_state
 ss.setdefault("turns", [])

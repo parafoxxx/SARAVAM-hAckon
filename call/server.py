@@ -166,7 +166,8 @@ async def room_summary(room_id: str):
 
 @app.get("/api/languages")
 def languages():
-    return JSONResponse({"languages": list(s.LANG_CODES), "scenarios": list(s.SCENARIOS)})
+    return JSONResponse({"languages": list(s.LANG_CODES), "scenarios": list(s.SCENARIOS),
+                         "face_to_face_url": os.environ.get("FACE_TO_FACE_URL")})
 
 
 # ---------- sending ----------
