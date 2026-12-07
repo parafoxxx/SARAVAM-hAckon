@@ -3,288 +3,388 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ek Awaaz Call · Talk to a doctor in your language</title>
-<meta name="description" content="A live call between two people who don't share a language. You speak yours, they hear theirs, in your own voice.">
-<meta name="theme-color" content="#1b1640">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗣️</text></svg>">
+<title>Ek Awaaz · Talk to a doctor in your own language</title>
+<meta name="description" content="A live medical interpreter for India's languages. You speak yours, they hear theirs, in your own voice.">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23101318'/><g stroke-linecap='round' stroke-width='2.6'><path d='M9 13v6' stroke='white'/><path d='M13.5 10v12' stroke='white'/><path d='M18 7.5v17' stroke='%23E07A2B'/><path d='M22.5 11v10' stroke='white'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --saffron: #ff7a1a; --saffron-2: #ff9a4d; --indigo: #4f46e5; --indigo-2: #7c74ff;
-    --night: #1b1640; --night-2: #2a2363;
-    --ink: #17152b; --muted: #6b6a7d; --line: #ebe9f2; --bg: #f7f6fb; --card: #fff;
-    --ok: #12805c; --ok-soft: #e6f7f0; --alert: #c0281b; --alert-soft: #fff0ee;
-    --radius: 20px;
+    --canvas: #F7F6F2; --canvas-2: #F0EEE8; --surface: #FFFFFF;
+    --ink: #101318; --ink-2: #2A2F38; --muted: #636A77; --faint: #989EA9;
+    --line: #E5E2DA; --line-2: #EEECE6;
+    --accent: #2F49D1; --accent-ink: #2238B0; --accent-soft: #EEF1FD;
+    --saffron: #D9741F;
+    --ok: #0E7A5A; --ok-soft: #E5F3EC; --warn: #9A5B0B; --warn-soft: #FBF1E2;
+    --danger: #B42318; --danger-soft: #FDEDEB; --wa: #15803D;
+    --r-lg: 18px; --r: 12px;
+    --shadow: 0 1px 2px rgba(16, 19, 24, .04), 0 12px 32px -20px rgba(16, 19, 24, .22);
+    --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+    --sans: 'Inter', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font-family: 'Plus Jakarta Sans', 'Noto Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  .native, .msg, .orig { font-family: 'Noto Sans', 'Plus Jakarta Sans', system-ui, sans-serif; }
-  button { font: inherit; cursor: pointer; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  a { color: inherit; }
   [hidden] { display: none !important; }
+  .i { width: 18px; height: 18px; flex: none; }
+  ::selection { background: var(--accent-soft); }
+
+  /* ---------- brand ---------- */
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  .brand-name { font-family: var(--serif); font-size: 1.45rem; line-height: 1; letter-spacing: -.01em; }
+  .brand-dev { font-size: .8rem; color: var(--faint); margin-left: 2px; }
 
   /* ---------- start / join ---------- */
-  .lobby { min-height: 100%; display: grid; place-items: center; padding: 24px 16px;
-    background: radial-gradient(1200px 600px at 10% -10%, #ffe3cf 0, transparent 60%),
-                radial-gradient(900px 600px at 110% 110%, #dedcff 0, transparent 60%), var(--bg); }
-  .lobby-card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 28px; padding: 28px 24px; box-shadow: 0 20px 60px -30px rgba(40, 30, 110, .35); }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.3px; }
-  .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff;
-    background: linear-gradient(135deg, var(--saffron), var(--indigo)); font-size: 1.1rem; }
-  .lobby h1 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.8px; margin: 22px 0 8px; }
-  .grad { background: linear-gradient(90deg, var(--saffron), var(--indigo)); -webkit-background-clip: text;
-    background-clip: text; -webkit-text-fill-color: transparent; }
-  .lede { color: var(--muted); margin: 0 0 22px; line-height: 1.5; }
-  .invite-from { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: 16px;
-    padding: 12px 14px; margin-bottom: 18px; }
-  label.field { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin: 14px 0 6px;
-    text-transform: uppercase; letter-spacing: .06em; }
-  input[type=text], select { width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; border-radius: 14px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink); outline: none; }
-  input[type=text]:focus, select:focus { border-color: var(--indigo-2); box-shadow: 0 0 0 4px #eceaff; }
+  .lobby { min-height: 100%; max-width: 1140px; margin: 0 auto; padding: 40px 32px 48px; display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 460px); gap: 64px; align-items: center; }
+  .lobby-intro .brand { margin-bottom: 44px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; color: var(--ink-2);
+    border: 1px solid var(--line); background: var(--surface); padding: 5px 11px; border-radius: 999px; }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--saffron); }
+  .lobby h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.5rem, 4.8vw, 3.9rem); line-height: 1.02;
+    letter-spacing: -.02em; margin: 20px 0 16px; }
+  .lobby h1 em { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.06rem; line-height: 1.6; margin: 0; max-width: 33rem; }
+  .points { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; max-width: 33rem; }
+  .points li { display: flex; gap: 12px; color: var(--ink-2); font-size: .95rem; }
+  .points .i { color: var(--accent); margin-top: 2px; }
+  .proof { display: flex; gap: 36px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 33rem; }
+  .proof b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1; letter-spacing: -.01em; }
+  .proof span { display: block; font-size: .78rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .lobby-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; box-shadow: var(--shadow); }
+  .lobby-card h2 { font-size: 1.12rem; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  .lobby-card .cap { color: var(--muted); font-size: .88rem; margin: 4px 0 6px; }
+  .invite-from { display: flex; gap: 12px; align-items: center; background: var(--canvas); border: 1px solid var(--line-2);
+    border-radius: 14px; padding: 12px 14px; margin: 16px 0 4px; font-size: .92rem; }
+  label.field { display: block; font-size: .8rem; font-weight: 600; color: var(--ink-2); margin: 18px 0 7px; }
+  input[type=text], select { width: 100%; font: inherit; font-size: .95rem; height: 46px; padding: 0 14px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+  select { appearance: none; -webkit-appearance: none; padding-right: 38px; background-repeat: no-repeat; background-position: right 14px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23636A77' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  input[type=text]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  input::placeholder { color: var(--faint); }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 14px;
-    font-size: .9rem; color: var(--ink); }
+  .seg button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px;
+    font-size: .86rem; font-weight: 500; color: var(--ink-2); transition: border-color .15s, background .15s; }
+  .seg button:hover { border-color: #CFCBC2; }
   .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .primary { width: 100%; margin-top: 22px; border: 0; border-radius: 16px; padding: 16px; font-weight: 700;
-    font-size: 1.05rem; color: #fff; background: linear-gradient(135deg, var(--saffron-2), var(--saffron));
-    box-shadow: 0 10px 24px -12px var(--saffron); display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .primary:disabled { opacity: .6; cursor: wait; }
-  .fine { color: var(--muted); font-size: .8rem; text-align: center; margin: 14px 0 0; line-height: 1.5; }
-  .err { color: var(--alert); font-size: .9rem; margin-top: 12px; }
-  .f2f-link { display: flex; gap: 8px; align-items: center; margin-top: 18px; padding: 13px 16px; border-radius: 16px;
-    background: #f2f1ff; color: var(--ink); text-decoration: none; font-size: .92rem; }
-  .f2f-link span { margin-left: auto; color: var(--indigo); font-weight: 800; }
-  .f2f-link:hover { background: #eae8ff; }
+  .primary { width: 100%; margin-top: 24px; border: 0; border-radius: 12px; height: 50px; font-weight: 600; font-size: 1rem;
+    color: #fff; background: var(--ink); display: flex; align-items: center; justify-content: center; gap: 10px; transition: background .15s, transform .05s; }
+  .primary:hover { background: #000; } .primary:active { transform: translateY(1px); }
+  .primary:disabled { opacity: .55; cursor: wait; }
+  .fine { color: var(--muted); font-size: .78rem; text-align: center; margin: 14px 0 0; line-height: 1.55; }
+  .err { color: var(--danger); font-size: .88rem; margin-top: 12px; }
+  .f2f-link { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding: 13px 16px; border-radius: 14px;
+    border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-size: .9rem; transition: background .15s; }
+  .f2f-link:hover { background: var(--canvas); }
+  .f2f-link .i:last-child { margin-left: auto; color: var(--muted); }
+  @media (max-width: 920px) {
+    .lobby { grid-template-columns: 1fr; gap: 26px; padding: 20px 16px 36px; align-items: start; }
+    .lobby-intro .brand { margin-bottom: 24px; }
+    .lobby h1 { font-size: 2.5rem; margin: 14px 0 10px; }
+    .lede { font-size: .98rem; }
+    .points, .proof { display: none; }
+    .lobby-card { padding: 22px 18px; border-radius: 18px; }
+  }
 
   /* ---------- call ---------- */
-  .call { display: grid; grid-template-rows: auto 1fr auto; height: 100%; max-width: 1100px; margin: 0 auto; }
-  .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
-  .chip { font-size: .78rem; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: #fff;
-    border: 1px solid var(--line); white-space: nowrap; }
+  .call { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; max-width: 1280px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 24px 12px; }
+  .vsep { width: 1px; height: 20px; background: var(--line); }
+  .chip { font-size: .78rem; font-weight: 500; color: var(--ink-2); padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
   .chip.live { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
-  .chip.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: currentColor; margin-right: 6px; vertical-align: 1px; animation: blink 1.6s infinite; }
+  .chip.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+    margin-right: 7px; vertical-align: 2px; animation: blink 1.8s infinite; }
   @keyframes blink { 50% { opacity: .3; } }
+  #timer { font-variant-numeric: tabular-nums; }
   .spacer { flex: 1; }
 
-  .body { overflow: hidden; display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 0 16px 12px; min-height: 0; }
-  @media (max-width: 860px) { .body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
+  .body { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; padding: 0 24px 8px; min-height: 0; }
+  .stage { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; padding-bottom: 6px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; }
+  .card-title { font-size: .7rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin: 0 0 12px; }
+  .card h3 { font-size: .95rem; font-weight: 600; margin: 0 0 4px; letter-spacing: -.005em; }
+  .card p { font-size: .84rem; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
 
-  .stage { background: linear-gradient(160deg, var(--night-2), var(--night)); color: #fff; border-radius: 26px;
-    padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow-x: hidden; overflow-y: auto; }
-  .stage::after { content: ""; position: absolute; inset: auto 0 0 auto; width: 320px; height: 320px;
-    background: radial-gradient(circle, rgba(255,122,26,.22), transparent 70%); pointer-events: none; }
-  .tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } }
-  .tile { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 20px;
-    padding: 16px; display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .ava { --lvl: 0; position: relative; width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid;
-    place-items: center; font-weight: 800; font-size: 1.35rem; color: #fff; }
-  .ava.me { background: linear-gradient(135deg, var(--saffron-2), var(--saffron)); }
-  .ava.them { background: linear-gradient(135deg, var(--indigo-2), var(--indigo)); }
-  .ava::before { content: ""; position: absolute; inset: -6px; border-radius: 50%;
-    border: 3px solid rgba(255,255,255,.85); opacity: 0; transform: scale(.92); transition: opacity .2s, transform .2s; }
-  .ava.talking::before { opacity: 1; transform: scale(calc(1 + var(--lvl) * .12)); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { border-color: rgba(255,255,255,.35); } }
-  .tile .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .lg { font-size: .85rem; opacity: .75; }
-  .tile .state { font-size: .78rem; margin-top: 6px; display: inline-flex; gap: 6px; align-items: center;
-    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
-  .badge { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(18,128,92,.25);
-    color: #8ff0c9; margin-left: 4px; }
+  .tiles { display: grid; gap: 12px; }
+  .tile { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .tile + .tile { padding-top: 12px; border-top: 1px solid var(--line-2); }
+  .ava { --lvl: 0; position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid;
+    place-items: center; font-weight: 600; font-size: .92rem; letter-spacing: .02em; }
+  .ava.me { background: var(--ink); color: #fff; }
+  .ava.them { background: var(--accent-soft); color: var(--accent-ink); }
+  .ava::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--ok);
+    opacity: 0; transform: scale(.94); transition: opacity .2s, transform .15s; }
+  .ava.talking::before { opacity: 1; transform: scale(calc(1 + var(--lvl) * .1)); }
   .who-block { min-width: 0; }
+  .tile .nm { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .lg { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .state { display: inline-flex; align-items: center; gap: 7px; font-size: .76rem; color: var(--ink-2); margin-top: 3px; }
+  .state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: none; }
+  .state.alert { color: var(--warn); } .state.alert::before { background: var(--warn); }
+  .badge { font-size: .68rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--ok-soft); color: var(--ok);
+    margin-left: 4px; vertical-align: 1px; }
 
-  .waiting { background: rgba(255,255,255,.07); border: 1px dashed rgba(255,255,255,.25); border-radius: 18px; padding: 16px; }
-  .waiting h3 { margin: 0 0 4px; font-size: 1rem; }
-  .waiting p { margin: 0 0 12px; font-size: .88rem; opacity: .8; }
-  .linkrow { display: flex; gap: 8px; }
-  .linkrow input { flex: 1; min-width: 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
-    color: #fff; padding: 10px 12px; font-size: .85rem; border-radius: 12px; }
-  .ghost { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: #fff; border-radius: 12px;
-    padding: 10px 12px; font-size: .85rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
-  .wa { background: #1fa855; border-color: #1fa855; }
+  .linkrow { display: flex; gap: 6px; }
+  .linkrow + .linkrow { margin-top: 6px; }
+  .linkrow input, .phone-panel select { height: 38px; font-size: .84rem; border-radius: 10px; background-color: var(--canvas); }
+  .linkrow input { flex: 1; min-width: 0; padding: 0 10px; border: 1px solid var(--line); font: inherit; font-size: .84rem; color: var(--ink); outline: none; }
+  .phone-panel select { width: auto; max-width: 48%; padding: 0 32px 0 10px; background-position: right 10px center; }
+  .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 12px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; font-size: .82rem;
+    font-weight: 600; white-space: nowrap; text-decoration: none; transition: background .15s; }
+  .ghost:hover { background: var(--canvas); }
+  .ghost .i { width: 15px; height: 15px; }
+  .ghost.wa { background: var(--wa); border-color: var(--wa); color: #fff; }
+  .ghost.wa:hover { background: #126B33; }
+  .phone-panel { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+  .pin { margin-top: 10px; background: var(--canvas); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px; font-size: .84rem; color: var(--ink-2); }
+  .pin .linkrow input { background: var(--surface); }
+  .pin b.code { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.1rem; letter-spacing: .18em; margin: 4px 0; color: var(--ink); }
 
-  .pipeline { font-size: .8rem; opacity: .85; display: grid; gap: 6px; margin-top: auto; }
-  .pipeline .row { display: flex; justify-content: space-between; }
-  .pipeline b { font-variant-numeric: tabular-nums; }
-  .hint { font-size: .8rem; background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 12px; line-height: 1.45; }
+  .settings label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: .84rem; color: var(--muted); line-height: 1.45; padding: 10px 0; }
+  .settings label + label { border-top: 1px solid var(--line-2); }
+  .settings label b { color: var(--ink); font-weight: 600; display: block; }
+  .settings small { display: block; font-size: inherit; }
+  .tog { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #D8D5CD; position: relative;
+    flex: none; cursor: pointer; margin: 1px 0 0; transition: background .15s; }
+  .tog::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+  .tog:checked { background: var(--ink); } .tog:checked::after { transform: translateX(14px); }
+  .tog:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .feed { background: var(--card); border: 1px solid var(--line); border-radius: 26px; display: flex;
-    flex-direction: column; min-height: 0; }
-  .feed-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-  .feed-head h2 { font-size: 1rem; margin: 0; }
-  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); cursor: pointer; }
-  .switch input { accent-color: var(--indigo); }
-  .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
-  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 340px; line-height: 1.5; }
-  .empty .big { font-size: 2.4rem; }
-  .bubble { max-width: 82%; border-radius: 20px; padding: 12px 15px; position: relative; animation: rise .25s ease-out; }
-  @keyframes rise { from { transform: translateY(6px); opacity: 0; } }
-  .bubble.them { align-self: flex-start; background: #f2f1ff; border-top-left-radius: 6px; }
-  .bubble.mine { align-self: flex-end; background: #fff4ec; border-top-right-radius: 6px; }
-  .bubble .meta { font-size: .72rem; color: var(--muted); display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
-  .bubble .msg { font-size: 1.18rem; font-weight: 600; line-height: 1.4; }
-  .bubble.mine .msg { font-size: 1.02rem; font-weight: 500; }
-  .bubble .orig { font-size: .86rem; color: var(--muted); margin-top: 6px; }
-  .bubble .en { font-size: .84rem; color: #4b4a63; font-style: italic; margin-top: 6px; }
-  .bubble .pending { display: inline-flex; gap: 4px; margin-top: 6px; }
-  .bubble .pending i { width: 6px; height: 6px; border-radius: 50%; background: var(--indigo-2); animation: dot 1s infinite; }
+  .hint { display: flex; gap: 10px; font-size: .82rem; color: var(--muted); line-height: 1.5; }
+  .hint .i { color: var(--ink-2); margin-top: 1px; width: 16px; height: 16px; }
+  .hint b { color: var(--ink-2); font-weight: 600; }
+  .pipeline .row { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); padding: 3px 0; }
+  .pipeline .row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pipeline .row.total { margin-top: 6px; padding-top: 9px; border-top: 1px solid var(--line-2); color: var(--ink); font-weight: 600; }
+
+  .feed { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); display: flex;
+    flex-direction: column; min-height: 0; overflow: hidden; }
+  .feed-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line-2); }
+  .feed-head h2 { font-size: .95rem; font-weight: 600; margin: 0; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); cursor: pointer; }
+  .msgs { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 330px; line-height: 1.55; font-size: .9rem; }
+  .empty .big { width: 52px; height: 52px; border-radius: 50%; background: var(--canvas-2); color: var(--ink-2);
+    display: grid; place-items: center; margin: 0 auto 14px; }
+  .empty .big .i { width: 22px; height: 22px; }
+  .bubble { max-width: 78%; border-radius: 16px; padding: 12px 15px; border: 1px solid var(--line); background: var(--surface);
+    animation: rise .22s ease-out; }
+  @keyframes rise { from { transform: translateY(5px); opacity: 0; } }
+  .bubble.them { align-self: flex-start; border-top-left-radius: 6px; }
+  .bubble.mine { align-self: flex-end; background: var(--canvas); border-color: var(--line-2); border-top-right-radius: 6px; }
+  .bubble .meta { font-size: .74rem; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 5px; }
+  .bubble .meta b { color: var(--ink-2); font-weight: 600; }
+  .bubble .meta .i { width: 13px; height: 13px; }
+  .bubble .meta .ok { display: inline-flex; align-items: center; gap: 3px; color: var(--ok); font-weight: 600; }
+  .bubble .meta .warn { color: var(--warn); font-weight: 600; }
+  .bubble .msg { font-size: 1.12rem; font-weight: 500; line-height: 1.45; color: var(--ink); }
+  .bubble.mine .msg { font-size: 1rem; }
+  .bubble .orig { font-size: .86rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .bubble .en { font-size: .84rem; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+  .en-tag { font-size: .62rem; font-weight: 700; letter-spacing: .06em; color: var(--faint); border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 4px; margin-right: 6px; vertical-align: 1px; }
+  .bubble .pending { display: inline-flex; gap: 4px; margin-top: 8px; }
+  .bubble .pending i { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); animation: dot 1s infinite; }
   .bubble .pending i:nth-child(2) { animation-delay: .15s; } .bubble .pending i:nth-child(3) { animation-delay: .3s; }
-  @keyframes dot { 50% { opacity: .2; transform: translateY(-2px); } }
-  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .fact { font-size: .78rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--alert-soft);
-    color: var(--alert); border: 1px solid #ffd0ca; }
-  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .actions a { font-size: .8rem; font-weight: 600; padding: 6px 10px; border-radius: 10px; background: #fff;
-    border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-  .lat { font-size: .7rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 2px 7px; }
-  .sys { align-self: center; font-size: .8rem; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 6px 12px; }
-  .emergency { margin: 12px 18px 0; background: var(--alert); color: #fff; border-radius: 16px; padding: 12px 14px;
-    display: flex; gap: 10px; align-items: center; font-weight: 600; }
-  .emergency a { margin-left: auto; color: var(--alert); background: #fff; border-radius: 10px; padding: 8px 12px;
-    text-decoration: none; font-weight: 800; white-space: nowrap; }
+  @keyframes dot { 50% { opacity: .25; transform: translateY(-2px); } }
+  .bubble.held { border-style: dashed; border-color: #E2B87C; }
+  .bubble.cancelled { opacity: .55; } .bubble.cancelled .msg { text-decoration: line-through; }
+  .bubble .status { font-size: .78rem; font-weight: 600; color: var(--warn); margin-top: 8px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .fact { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 600; padding: 3px 9px;
+    border-radius: 999px; background: var(--danger-soft); color: var(--danger); }
+  .fact::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .actions a { font-size: .78rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: var(--surface);
+    border: 1px solid var(--line); text-decoration: none; }
+  .lat { font-size: .7rem; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 7px;
+    font-variant-numeric: tabular-nums; }
+  .sys { align-self: center; font-size: .78rem; color: var(--muted); background: var(--canvas); border-radius: 999px; padding: 5px 12px; }
+  .emergency { margin: 14px 20px 0; background: var(--danger-soft); color: var(--danger); border: 1px solid #F3C6C0; border-radius: 12px;
+    padding: 10px 12px 10px 14px; display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: .9rem; }
+  .emergency a { margin-left: auto; color: #fff; background: var(--danger); border-radius: 9px; padding: 7px 12px;
+    text-decoration: none; font-weight: 600; white-space: nowrap; }
 
-  .controls { display: flex; justify-content: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
-  .ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink);
-    font-size: .74rem; font-weight: 600; min-width: 64px; }
-  .ctl .round { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;
-    background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px -8px rgba(0,0,0,.25); transition: background .15s; }
-  .ctl.off .round { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .ctl.end .round { background: var(--alert); color: #fff; border-color: var(--alert); }
+  .confirm { margin: 0 16px 16px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 16px;
+    padding: 16px 18px; background: var(--surface); box-shadow: 0 20px 44px -22px rgba(16, 19, 24, .4); animation: rise .2s ease-out; }
+  .confirm h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; font-size: 1rem; font-weight: 600; }
+  .confirm h3 .i { color: var(--accent); }
+  .confirm .lbl { font-size: .68rem; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .09em; margin-top: 12px; }
+  .confirm .rb { font-size: 1.02rem; font-weight: 500; margin-top: 3px; line-height: 1.45; }
+  .confirm .issues { margin: 10px 0 0; padding: 9px 12px; background: var(--danger-soft); color: var(--danger); border-radius: 10px;
+    font-size: .86rem; list-style: none; }
+  .confirm .btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .confirm .btns button { flex: 1; height: 44px; border-radius: 11px; font-weight: 600; font-size: .92rem; display: inline-flex;
+    align-items: center; justify-content: center; gap: 8px; }
+  .confirm .yes { background: var(--ink); color: #fff; border: 0; }
+  .confirm .no { background: var(--surface); border: 1px solid var(--line); }
 
-  .sheet-bg { position: fixed; inset: 0; background: rgba(20, 16, 50, .45); display: grid; place-items: end center; z-index: 10; }
+  .controls { display: flex; gap: 2px; width: max-content; margin: 8px auto calc(16px + env(safe-area-inset-bottom)); padding: 6px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: var(--ink-2);
+    font-size: .7rem; font-weight: 500; padding: 6px 12px 4px; border-radius: 14px; min-width: 76px; transition: background .15s; }
+  .ctl:hover { background: var(--canvas); }
+  .ctl .round { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--canvas-2);
+    color: var(--ink); transition: background .15s, color .15s; }
+  .ctl .round .i { width: 19px; height: 19px; }
+  .ctl.off .round { background: var(--ink); color: #fff; }
+  .ctl.end .round { background: var(--danger); color: #fff; }
+
+  .sheet-bg { position: fixed; inset: 0; background: rgba(16, 19, 24, .36); backdrop-filter: blur(3px); display: grid;
+    place-items: end center; z-index: 10; }
   @media (min-width: 700px) { .sheet-bg { place-items: center; } }
-  .sheet { width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 22px; }
-  @media (min-width: 700px) { .sheet { border-radius: 26px; } }
-  .sheet h2 { margin: 0 0 6px; }
-  .summary { white-space: pre-wrap; line-height: 1.55; font-family: 'Noto Sans', sans-serif; background: var(--bg);
-    border-radius: 16px; padding: 14px 16px; margin: 14px 0; font-size: .95rem; }
-  .sheet .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 16px; font-weight: 700;
-    color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
-  .btn.green { background: #1fa855; border-color: #1fa855; color: #fff; }
-  .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .toast { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); background: var(--ink); color: #fff;
-    padding: 10px 16px; border-radius: 999px; font-size: .88rem; z-index: 20; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); }
-  /* ---------- safety check, roles, settings, phone, documents ---------- */
-  .bubble .meta .ok { color: var(--ok); font-weight: 700; }
-  .bubble .meta .warn { color: #a45a00; font-weight: 700; }
-  .bubble.held { outline: 2px dashed #f3b37a; }
-  .bubble.cancelled { opacity: .55; }
-  .bubble.cancelled .msg { text-decoration: line-through; }
-  .bubble .status { font-size: .78rem; font-weight: 700; margin-top: 6px; color: #a45a00; }
-  .confirm { margin: 0 14px 14px; border-radius: 20px; padding: 14px 16px; background: #fff8f1;
-    border: 2px solid var(--saffron-2); box-shadow: 0 14px 34px -18px rgba(255,122,26,.7); animation: rise .2s ease-out; }
-  .confirm h3 { margin: 0 0 4px; font-size: 1rem; }
-  .confirm .lbl { font-size: .72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 10px; }
-  .confirm .rb { font-family: 'Noto Sans', sans-serif; font-size: 1.05rem; font-weight: 600; margin-top: 3px; }
-  .confirm .issues { margin: 8px 0 0; padding: 8px 12px; background: var(--alert-soft); color: var(--alert);
-    border-radius: 12px; font-size: .88rem; list-style: none; }
-  .confirm .btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .confirm .btns button { flex: 1; border: 0; border-radius: 14px; padding: 12px; font-weight: 800; font-size: .95rem; }
-  .confirm .yes { background: var(--ok); color: #fff; } .confirm .no { background: #fff; border: 1px solid var(--line) !important; }
-  .settings { display: grid; gap: 8px; font-size: .82rem; }
-  .settings label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.35;
-    background: rgba(255,255,255,.07); border-radius: 12px; padding: 8px 10px; }
-  .settings input { accent-color: var(--saffron); margin-top: 2px; }
-  .phone-panel { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); }
-  .phone-panel .linkrow { margin-top: 8px; }
-  .phone-panel select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.15);
-    padding: 10px; font-size: .85rem; border-radius: 12px; width: auto; max-width: 42%; }
-  .phone-panel input { min-width: 0; flex: 1.4; }
-  .phone-panel select option { color: var(--ink); }
-  .pin { margin-top: 10px; background: #fff; color: var(--ink); border-radius: 14px; padding: 12px; font-size: .88rem; }
-  .pin b.code { display: block; font-size: 1.7rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; margin: 4px 0; }
-  .tag { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.15); margin-left: 4px; }
+  .sheet { width: 100%; max-width: 660px; max-height: 88vh; overflow: auto; background: var(--surface); border-radius: 22px 22px 0 0;
+    padding: 24px 26px 26px; box-shadow: 0 30px 80px -30px rgba(16, 19, 24, .5); }
+  @media (min-width: 700px) { .sheet { border-radius: 22px; } }
   .sheet-head { display: flex; align-items: center; gap: 10px; }
-  .sheet-head .x { margin-left: auto; border: 0; background: var(--bg); border-radius: 50%; width: 38px; height: 38px; font-size: 1rem; }
-  .tabs { display: flex; gap: 6px; margin: 14px 0 4px; overflow-x: auto; }
-  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 13px; font-size: .86rem;
-    font-weight: 700; white-space: nowrap; color: var(--ink); }
-  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .med { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 10px; display: flex; gap: 12px; }
-  .med .pill { font-size: 1.5rem; }
-  .med b { font-size: 1.02rem; } .med .how { color: #4b4a63; font-size: .88rem; margin-top: 3px; line-height: 1.45; }
-  .warnbox { background: var(--alert-soft); color: var(--alert); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-size: .9rem; }
+  .sheet-head h2 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; letter-spacing: -.01em; margin: 0; line-height: 1.1; }
+  .sheet-head .x { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; width: 36px; height: 36px;
+    display: grid; place-items: center; }
+  .tabs { display: flex; gap: 22px; margin: 16px 0 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tabs button { border: 0; background: none; padding: 10px 0; margin-bottom: -1px; font-size: .88rem; font-weight: 500; color: var(--muted);
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  .summary { white-space: pre-wrap; line-height: 1.6; background: var(--canvas); border: 1px solid var(--line-2); border-radius: 12px;
+    padding: 14px 16px; margin: 12px 0; font-size: .92rem; }
+  .sheet .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--line);
+    background: var(--surface); border-radius: 10px; font-weight: 600; font-size: .86rem; color: var(--ink); text-decoration: none; transition: background .15s; }
+  .btn:hover { background: var(--canvas); }
+  .btn .i { width: 16px; height: 16px; }
+  .btn.green { background: var(--wa); border-color: var(--wa); color: #fff; } .btn.green:hover { background: #126B33; }
+  .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; } .btn.dark:hover { background: #000; }
+  .btn:disabled { opacity: .55; }
+  .med { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .med .pill { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+  .med .pill .i { width: 17px; height: 17px; }
+  .med b { font-size: 1rem; font-weight: 600; } .med .how { color: var(--muted); font-size: .86rem; margin-top: 2px; line-height: 1.45; }
+  .warnbox { background: var(--danger-soft); color: var(--danger); border-radius: 12px; padding: 11px 14px; margin-top: 12px; font-size: .88rem; }
   .warnbox ul { margin: 4px 0 0; padding-left: 18px; }
-  .patient-text { background: #fff4ec; border-radius: 16px; padding: 12px 14px; margin-top: 12px; font-family: 'Noto Sans', sans-serif; line-height: 1.55; }
+  .patient-text { background: var(--canvas); border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; margin-top: 8px; line-height: 1.6; }
   .voice-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .voice-row audio { flex: 1; min-width: 220px; height: 40px; }
-  .sub { color: var(--muted); font-size: .8rem; margin-top: 6px; line-height: 1.45; }
-  .rec-list { margin: 10px 0; padding-left: 18px; line-height: 1.7; font-size: .9rem; }
+  .sub { color: var(--muted); font-size: .8rem; margin-top: 6px; line-height: 1.5; }
+  .rec-list { margin: 10px 0 14px; padding-left: 18px; line-height: 1.75; font-size: .9rem; }
+  .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; max-width: calc(100% - 32px);
+    padding: 10px 16px; border-radius: 12px; font-size: .86rem; z-index: 20; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .45); }
+
   @media (max-width: 860px) {
-    .topbar { padding: 10px 12px; } .brand-name { display: none; }
-    .settings { display: none; } body.doctor .settings { display: grid; }
-    .body { padding: 0 10px 8px; gap: 10px; }
-    .stage { padding: 10px; gap: 8px; border-radius: 20px; }
-    .tiles { gap: 8px; }
-    .tile { padding: 10px; gap: 10px; border-radius: 16px; }
-    .ava { width: 42px; height: 42px; font-size: 1rem; }
-    .tile .nm { font-size: .9rem; } .tile .lg { font-size: .75rem; }
-    .tile .state { font-size: .7rem; margin-top: 4px; padding: 3px 8px; }
-    .badge .bt { display: none; }
-    .hint { font-size: .74rem; padding: 8px 10px; }
+    .topbar { padding: 10px 12px 8px; gap: 8px; } .brand-name, .vsep { display: none; }
+    .body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 0 10px 4px; gap: 10px; }
+    .stage { max-height: 44vh; gap: 8px; } body:not(.started) .stage { max-height: 62vh; }
+    .card { padding: 12px; border-radius: 14px; }
+    .card-title.people { display: none; }
+    .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile + .tile { padding: 0 0 0 10px; border-top: 0; border-left: 1px solid var(--line-2); }
+    .ava { width: 36px; height: 36px; font-size: .8rem; }
+    .tile .nm { font-size: .86rem; } .tile .lg { font-size: .72rem; } .state { font-size: .7rem; }
+    .badge { display: none; }
     body.started #howHint { display: none; }
-    .pipeline .row:not(:last-child) { display: none; }
-    .feed { border-radius: 20px; } .feed-head { padding: 10px 14px; } .msgs { padding: 12px; }
-    .bubble { max-width: 92%; } .bubble .msg { font-size: 1.08rem; }
-    .controls { gap: 2px; padding-top: 8px; flex-wrap: nowrap; }
-    .ctl { min-width: 0; flex: 1; font-size: .68rem; } .ctl .round { width: 48px; height: 48px; font-size: 1.15rem; }
+    .pipeline .card-title, .pipeline .row:not(.total) { display: none; }
+    .pipeline .row.total { margin: 0; padding: 0; border: 0; }
+    .settings { display: none; } body.doctor .settings { display: block; padding: 4px 12px; }
+    .settings .card-title, .settings small { display: none; } .settings label { padding: 8px 0; font-size: .8rem; }
+    .feed { border-radius: 14px; } .feed-head { padding: 10px 14px; } .msgs { padding: 12px; }
+    .bubble { max-width: 92%; } .bubble .msg { font-size: 1.04rem; }
+    .controls { width: auto; margin: 4px 10px calc(10px + env(safe-area-inset-bottom)); justify-content: space-between; }
+    .ctl { min-width: 0; flex: 1; padding: 5px 2px 3px; } .ctl .round { width: 40px; height: 40px; }
+    .sheet { padding: 20px 18px 22px; } .sheet-head h2 { font-size: 1.6rem; }
   }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#101318"/><g stroke-linecap="round" stroke-width="2.6"><path d="M9 13v6" stroke="#fff"/><path d="M13.5 10v12" stroke="#fff"/><path d="M18 7.5v17" stroke="#E07A2B"/><path d="M22.5 11v10" stroke="#fff"/></g></symbol>
+</svg>
+
 <!-- Start a call -->
 <section class="lobby" id="start" hidden>
-  <div class="lobby-card">
-    <div class="brand"><span class="brand-mark">🗣️</span> Ek Awaaz <span class="chip" style="margin-left:auto">Call</span></div>
-    <h1>Talk to a doctor <span class="grad">in your own language.</span></h1>
-    <p class="lede">You speak yours, they hear theirs, in your own voice. Start a call and send the link to the other person.</p>
-    <form id="startForm">
-      <label class="field" for="sName">Your name</label>
-      <input type="text" id="sName" placeholder="e.g. Ravi" maxlength="40" autocomplete="name">
-      <label class="field" for="sLang">You speak</label>
-      <select id="sLang"></select>
-      <label class="field">The call is about</label>
-      <div class="seg" id="sScenario"></div>
-      <div id="sRoleBox"><label class="field">You are the</label>
-      <div class="seg" id="sRole"></div></div>
-      <label class="field">Your voice</label>
-      <div class="seg" id="sVoice"></div>
-      <button class="primary" id="startBtn" type="submit">📞 Start call</button>
-      <div class="err" id="startErr"></div>
-      <p class="fine">Your translations are spoken in a copy of your own voice, made from your first few sentences.
-        Nothing is recorded or stored after the call ends.</p>
-    </form>
-    <a class="f2f-link" id="f2fLink" hidden>🤝 <b>Same room?</b> Use face-to-face mode on one phone <span>→</span></a>
+  <div class="lobby-intro">
+    <div class="brand"><svg class="brand-mark"><use href="#mark"/></svg><span class="brand-name">Ek Awaaz</span><span class="brand-dev">एक आवाज़</span></div>
+    <span class="eyebrow">Live medical interpreter · 22 Indian languages</span>
+    <h1>Talk to a doctor<br><em>in your own language.</em></h1>
+    <p class="lede">You speak yours, they hear theirs, in your own voice, about two seconds after you pause.
+      Built for consultations where a misunderstood dose is not an option.</p>
+    <ul class="points">
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+        <span>Heard in the speaker's own cloned voice, not a robot's</span></li>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Doses are read back and confirmed by the doctor before the patient hears them</span></li>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        <span>Medicine reminders, a clinical note and an ABDM-ready health record after the call</span></li>
+    </ul>
+    <div class="proof">
+      <div><b>99.8%</b><span>critical facts kept<br>in 152 test translations</span></div>
+      <div><b>2–3 s</b><span>from your pause<br>to them hearing it</span></div>
+      <div><b>22</b><span>Indian languages,<br>12 spoken aloud</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="lobby-card">
+      <h2>Start a call</h2>
+      <p class="cap">Then send the link to the other person.</p>
+      <form id="startForm">
+        <label class="field" for="sName">Your name</label>
+        <input type="text" id="sName" placeholder="e.g. Ravi Kumar" maxlength="40" autocomplete="name">
+        <label class="field" for="sLang">You speak</label>
+        <select id="sLang"></select>
+        <label class="field">The call is about</label>
+        <div class="seg" id="sScenario"></div>
+        <div id="sRoleBox"><label class="field">You are the</label>
+        <div class="seg" id="sRole"></div></div>
+        <label class="field">Your voice</label>
+        <div class="seg" id="sVoice"></div>
+        <button class="primary" id="startBtn" type="submit">Start call
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        <div class="err" id="startErr"></div>
+        <p class="fine">Translations are spoken in a copy of your voice, made from your first few sentences.
+          Nothing is recorded or stored after the call ends.</p>
+      </form>
+    </div>
+    <a class="f2f-link" id="f2fLink" hidden>
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+      <span><b>Same room?</b> Use face-to-face mode on one phone</span>
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
   </div>
 </section>
 
 <!-- Join by link -->
 <section class="lobby" id="join" hidden>
+  <div class="lobby-intro">
+    <div class="brand"><svg class="brand-mark"><use href="#mark"/></svg><span class="brand-name">Ek Awaaz</span><span class="brand-dev">एक आवाज़</span></div>
+    <span class="eyebrow">You're invited to a translated call</span>
+    <h1>Speak your language.<br><em>They'll hear theirs.</em></h1>
+    <p class="lede">Allow the microphone when asked and talk normally. When you pause, the other person hears you
+      in their language, in your own voice.</p>
+  </div>
   <div class="lobby-card">
-    <div class="brand"><span class="brand-mark">🗣️</span> Ek Awaaz <span class="chip" style="margin-left:auto">Call</span></div>
-    <h1>You're invited to a <span class="grad">translated call.</span></h1>
+    <h2>Join the call</h2>
     <div class="invite-from" id="inviteFrom" hidden></div>
     <form id="joinForm">
       <label class="field" for="jName">Your name</label>
-      <input type="text" id="jName" placeholder="e.g. Dr. Meena" maxlength="40" autocomplete="name">
+      <input type="text" id="jName" placeholder="e.g. Dr. Meena Iyer" maxlength="40" autocomplete="name">
       <label class="field" for="jLang">You speak</label>
       <select id="jLang"></select>
       <div id="jRoleBox" hidden><label class="field">You are the</label>
       <div class="seg" id="jRole"></div></div>
       <label class="field">Your voice</label>
       <div class="seg" id="jVoice"></div>
-      <button class="primary" id="joinBtn" type="submit">📞 Join call</button>
+      <button class="primary" id="joinBtn" type="submit">Join call
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
       <div class="err" id="joinErr"></div>
-      <p class="fine">Allow the microphone when asked. Just talk normally: when you pause, the other person hears
-        you in their language.</p>
+      <p class="fine">Nothing is recorded or stored after the call ends.</p>
     </form>
   </div>
 </section>
@@ -292,7 +392,8 @@
 <!-- In call -->
 <section class="call" id="call" hidden>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">🗣️</span><span class="brand-name">Ek Awaaz</span></div>
+    <div class="brand"><svg class="brand-mark"><use href="#mark"/></svg><span class="brand-name">Ek Awaaz</span></div>
+    <span class="vsep"></span>
     <span class="chip" id="scenarioChip"></span>
     <span class="spacer"></span>
     <span class="chip live" id="liveChip">Connecting…</span>
@@ -301,30 +402,33 @@
 
   <div class="body">
     <aside class="stage">
-      <div class="tiles">
-        <div class="tile">
-          <div class="ava me" id="meAva">?</div>
-          <div class="who-block">
-            <div class="nm"><span id="meName">You</span> <span class="badge" id="meCloned" hidden>🧬<span class="bt"> voice ready</span></span></div>
-            <div class="lg native" id="meLang"></div>
-            <div class="state" id="meState">🎙️ Mic starting…</div>
+      <div class="card">
+        <div class="card-title people">On this call</div>
+        <div class="tiles">
+          <div class="tile">
+            <div class="ava me" id="meAva">?</div>
+            <div class="who-block">
+              <div class="nm"><span id="meName">You</span> <span class="badge" id="meCloned" hidden>Voice cloned</span></div>
+              <div class="lg" id="meLang"></div>
+              <div class="state" id="meState">Mic starting…</div>
+            </div>
           </div>
-        </div>
-        <div class="tile" id="themTile">
-          <div class="ava them" id="themAva">…</div>
-          <div class="who-block">
-            <div class="nm"><span id="themName">Waiting…</span> <span class="badge" id="themCloned" hidden>🧬<span class="bt"> voice ready</span></span></div>
-            <div class="lg native" id="themLang">Not joined yet</div>
-            <div class="state" id="themState">⏳ Waiting to join</div>
+          <div class="tile" id="themTile">
+            <div class="ava them" id="themAva">…</div>
+            <div class="who-block">
+              <div class="nm"><span id="themName">Waiting…</span> <span class="badge" id="themCloned" hidden>Voice cloned</span></div>
+              <div class="lg" id="themLang">Not joined yet</div>
+              <div class="state" id="themState">Waiting to join</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="waiting" id="waiting" hidden>
-        <h3>Send this link to the other person</h3>
-        <p>They open it on their phone, pick their language, and the call starts.</p>
+      <div class="card waiting" id="waiting" hidden>
+        <h3>Invite the other person</h3>
+        <p>They open the link, pick their language, and the call starts.</p>
         <div class="linkrow">
-          <input id="inviteLink" readonly>
+          <input id="inviteLink" readonly aria-label="Invite link">
           <button class="ghost" id="copyBtn">Copy</button>
           <a class="ghost wa" id="waInvite" target="_blank" rel="noopener">WhatsApp</a>
         </div>
@@ -332,95 +436,101 @@
           <h3>No smartphone? Bring them in by phone</h3>
           <p id="phoneLede">Any phone works, even a basic one: no internet or app needed. They hear only the translation.</p>
           <div class="linkrow">
-            <input id="dialNumber" placeholder="+91 98765 43210" inputmode="tel" autocomplete="tel">
+            <input id="dialNumber" placeholder="+91 98765 43210" inputmode="tel" autocomplete="tel" aria-label="Their phone number">
             <select id="dialLang" aria-label="Their language"></select>
           </div>
           <div class="linkrow">
-            <button class="ghost wa" id="dialBtn">📞 Call their phone</button>
-            <button class="ghost" id="pinBtn">🔢 They call in</button>
-            <button class="ghost" id="simBtn" title="A basic phone in the browser, over the same audio path as a real phone call">📱 Simulated phone</button>
+            <button class="ghost wa" id="dialBtn">Call their phone</button>
+            <button class="ghost" id="pinBtn">They call in</button>
+            <button class="ghost" id="simBtn" title="A basic phone in the browser, over the same audio path as a real phone call">
+              <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Simulated phone</button>
           </div>
           <div class="pin" id="pinBox" hidden></div>
         </div>
       </div>
 
-      <div class="settings" id="settings" hidden>
-        <label><input type="checkbox" id="confirmDoses" checked>
-          <span>💊 <b>Check doses before they're spoken.</b> You see what the patient will hear and tap Send.</span></label>
-        <label><input type="checkbox" id="voiceConsent">
-          <span>🧬 <b>Use my voice for the patient's medicine voice note</b> after the call.</span></label>
+      <div class="card settings" id="settings" hidden>
+        <div class="card-title">Clinical safety</div>
+        <label><input type="checkbox" class="tog" id="confirmDoses" checked>
+          <span><b>Confirm doses before they're spoken</b><small>You see what the patient will hear, then tap Send.</small></span></label>
+        <label><input type="checkbox" class="tog" id="voiceConsent">
+          <span><b>Use my voice for the medicine voice note</b><small>The patient's instructions after the call, read in your voice.</small></span></label>
       </div>
 
-      <div class="hint" id="howHint">
-        💬 Talk normally and pause when you finish a sentence. Your mic pauses while a translation plays, so
-        it isn't translated twice. <b>Wearing earphones?</b> Turn on 🎧 below to talk freely.
+      <div class="card hint" id="howHint">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Talk normally and pause after each sentence. Your mic pauses while a translation plays, so it isn't
+          translated twice. <b>Wearing earphones?</b> Turn on Earphones below to talk freely.</span>
       </div>
 
-      <div class="pipeline" id="pipeline" hidden>
-        <div class="row"><span>🎧 Speech recognised</span><b id="pStt">–</b></div>
-        <div class="row"><span>🧠 Translated</span><b id="pTr">–</b></div>
-        <div class="row"><span>🔊 First sound of the translation</span><b id="pVo">–</b></div>
-        <div class="row"><span><b>⚡ Pause → hearing it</b></span><b id="pTot">–</b></div>
+      <div class="card pipeline" id="pipeline" hidden>
+        <div class="card-title">Last sentence</div>
+        <div class="row"><span>Speech recognised</span><b id="pStt">–</b></div>
+        <div class="row"><span>Translated</span><b id="pTr">–</b></div>
+        <div class="row"><span>First sound of the translation</span><b id="pVo">–</b></div>
+        <div class="row total"><span>Pause → hearing it</span><b id="pTot">–</b></div>
       </div>
     </aside>
 
     <main class="feed">
       <div class="feed-head">
-        <h2>Live transcript</h2>
+        <h2>Transcript</h2>
         <span class="spacer"></span>
-        <label class="switch"><input type="checkbox" id="showEn" checked> English line</label>
+        <label class="switch"><input type="checkbox" class="tog" id="showEn" checked> English line</label>
       </div>
-      <div class="emergency" id="emergency" hidden>🚨 <span>Possible emergency mentioned.</span>
+      <div class="emergency" id="emergency" hidden>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <span>Possible emergency mentioned.</span>
         <a href="tel:108">Call 108</a></div>
       <div class="msgs" id="msgs">
-        <div class="empty" id="emptyFeed"><div class="big">🎙️</div>
-          Everything said on the call appears here, in both languages, with doses, dates and warnings
-          highlighted in red.</div>
+        <div class="empty" id="emptyFeed"><div class="big"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></div>
+          Everything said on the call appears here in both languages. Doses, dates and warnings are highlighted.</div>
       </div>
       <div class="confirm" id="confirmCard" hidden></div>
     </main>
   </div>
 
   <nav class="controls">
-    <button class="ctl" id="muteBtn"><span class="round">🎙️</span><span>Mute</span></button>
-    <button class="ctl" id="origBtn"><span class="round">🗣️</span><span>Their voice</span></button>
-    <button class="ctl" id="phonesBtn"><span class="round">🎧</span><span>Earphones</span></button>
-    <button class="ctl" id="summaryBtn"><span class="round">📋</span><span id="summaryLabel">Summary</span></button>
-    <button class="ctl end" id="endBtn"><span class="round">📞</span><span>End</span></button>
+    <button class="ctl" id="muteBtn"><span class="round"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span>Mute</span></button>
+    <button class="ctl" id="origBtn"><span class="round"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span>Their voice</span></button>
+    <button class="ctl" id="phonesBtn"><span class="round"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></span><span>Earphones</span></button>
+    <button class="ctl" id="summaryBtn"><span class="round"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></span><span id="summaryLabel">Summary</span></button>
+    <button class="ctl end" id="endBtn"><span class="round"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/></svg></span><span>End</span></button>
   </nav>
 </section>
 
 <div class="sheet-bg" id="sheetBg" hidden>
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="sheetTitle">Call summary</h2><button class="x" id="sheetClose" aria-label="Close">✕</button></div>
+  <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><h2 id="sheetTitle">Call summary</h2>
+      <button class="x" id="sheetClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div class="tabs" id="tabs">
-      <button data-tab="summary" class="on">📝 Summary</button>
-      <button data-tab="rx" data-medical>💊 Medicines</button>
-      <button data-tab="note" data-medical>🩺 Doctor's note</button>
-      <button data-tab="record" data-medical>📁 Health record</button>
+      <button data-tab="summary" class="on">Summary</button>
+      <button data-tab="rx" data-medical>Medicines</button>
+      <button data-tab="note" data-medical>Doctor's note</button>
+      <button data-tab="record" data-medical>Health record</button>
     </div>
     <div class="tab" id="tab-summary">
-      <div class="fine" style="text-align:left;margin:6px 0 0">In both languages. Only what was actually said.</div>
+      <div class="sub">In both languages. Only what was actually said.</div>
       <div class="summary" id="summaryText">Writing the summary…</div>
       <div class="row">
-        <a class="btn green" id="waSummary" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
-        <button class="btn" id="downloadBtn">⬇️ Transcript</button>
+        <a class="btn green" id="waSummary" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="btn" id="downloadBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Transcript</button>
       </div>
     </div>
     <div class="tab" id="tab-rx" hidden><div id="rxBody"></div></div>
     <div class="tab" id="tab-note" hidden>
-      <div class="fine" style="text-align:left;margin:6px 0 0">For the doctor's records, in English. Check it before you use it.</div>
+      <div class="sub">For the doctor's records, in English. Check it before you use it.</div>
       <div class="summary" id="noteText"></div>
       <div class="row">
-        <button class="btn" id="copyNote">📋 Copy</button>
-        <button class="btn" id="downloadNote">⬇️ Download</button>
+        <button class="btn" id="copyNote">Copy</button>
+        <button class="btn" id="downloadNote"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download</button>
       </div>
     </div>
     <div class="tab" id="tab-record" hidden>
-      <p class="sub" style="font-size:.9rem;color:var(--ink)">The consultation as a <b>FHIR R4 document</b>, the
+      <p class="sub" style="font-size:.9rem;color:var(--ink-2)">The consultation as a <b>FHIR R4 document</b>, the
         format India's Ayushman Bharat Digital Mission (ABDM) uses for health records. It holds:</p>
       <ul class="rec-list" id="recList"></ul>
-      <div class="row"><a class="btn dark" id="fhirBtn">⬇️ Download health record (FHIR JSON)</a></div>
+      <div class="row"><a class="btn dark" id="fhirBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download health record (FHIR JSON)</a></div>
       <p class="sub">A clinic system linked to ABDM can attach this to the patient's ABHA health ID, so the next
         doctor sees what was prescribed, in English, whatever language the visit was in.</p>
     </div>
@@ -430,11 +540,21 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
+const svg = (p) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  mic: svg('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'),
+  micOff: svg('<path d="m2 2 20 20"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M12 19v3"/>'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>'),
+  shield: svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'),
+  alert: svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+  pill: svg('<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>'),
+  calendar: svg('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'),
+};
 const NATIVE = { Hindi: "हिन्दी", Tamil: "தமிழ்", Telugu: "తెలుగు", Kannada: "ಕನ್ನಡ", Malayalam: "മലയാളം",
   Bengali: "বাংলা", Marathi: "मराठी", Gujarati: "ગુજરાતી", Punjabi: "ਪੰਜਾਬੀ", Odia: "ଓଡ଼ିଆ", Assamese: "অসমীয়া",
   English: "English", Urdu: "اردو", Nepali: "नेपाली", Konkani: "कोंकणी", Maithili: "मैथिली", Santali: "ᱥᱟᱱᱛᱟᱲᱤ",
   Manipuri: "মৈতৈলোন্", Bodo: "बड़ो", Dogri: "डोगरी", Kashmiri: "کٲشُر", Sindhi: "سنڌي" };
-const ROLES = { patient: "🧑 Patient", doctor: "🩺 Doctor" };
+const ROLES = { patient: "Patient", doctor: "Doctor" };
 // Languages the server can speak; the rest are shown as text. Replaced by /api/languages when it loads.
 let VOICE = Object.fromEntries(Object.keys(NATIVE).slice(0, 12).map((l) => [l, true]));
 let PHONE = { enabled: false };
@@ -443,7 +563,7 @@ const ready = fetch("/api/languages").then((r) => r.json()).then((d) => {
   PHONE = d.phone || PHONE;
   return d;
 }).catch(() => ({}));
-const SCENARIOS = { doctor: "🏥 Doctor", general: "💬 General", police: "🚓 Police", bank: "🏦 Bank", rent: "🏠 Renting", market: "🛒 Market" };
+const SCENARIOS = { doctor: "Doctor visit", general: "General", police: "Police", bank: "Bank", rent: "Renting", market: "Market" };
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const initials = (n) => (n || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -489,7 +609,7 @@ function showStart() {
   let scenario = "doctor";
   seg($("sScenario"), SCENARIOS, scenario, (v) => { scenario = v; $("sRoleBox").hidden = v !== "doctor"; });
   seg($("sRole"), ROLES, me.role in ROLES ? me.role : "patient", (v) => (me.role = v));
-  seg($("sVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
+  seg($("sVoice"), { male: "Male", female: "Female" }, me.voice, (v) => (me.voice = v));
   ready.then((d) => {
     if (d.face_to_face_url) { $("f2fLink").href = d.face_to_face_url; $("f2fLink").hidden = false; }
   });
@@ -518,7 +638,7 @@ function showStart() {
 async function showJoin() {
   $("join").hidden = false;
   $("jName").value = me.name;
-  seg($("jVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
+  seg($("jVoice"), { male: "Male", female: "Female" }, me.voice, (v) => (me.voice = v));
   let suggested = me.lang === "Hindi" ? "English" : me.lang;
   let role = "other";
   try {
@@ -595,8 +715,8 @@ function onMic(buf, level) {
   $("meAva").classList.toggle("talking", live && level > 0.12);
   // Talking over a translation would be lost while the mic is paused, so say so right away.
   const talkingOver = gated && !muted && level > 0.25;
-  setMeState(muted ? "🔇 Muted" : talkingOver ? "✋ Wait: translation playing" : gated ? "👂 Listening… mic paused" : "🎙️ Mic on");
-  $("meState").style.background = talkingOver ? "rgba(255,122,26,.55)" : "";
+  setMeState(muted ? "Muted" : talkingOver ? "Wait: translation playing" : gated ? "Listening · mic paused" : "Mic on");
+  $("meState").classList.toggle("alert", talkingOver);
 }
 
 let lastMeState = "";
@@ -640,7 +760,7 @@ async function enterCall(room) {
   try {
     await startAudio();
   } catch (err) {
-    setMeState("⚠️ No microphone");
+    setMeState("No microphone");
     toast("Microphone blocked. Allow it in the browser's site settings, then reload.", 8000);
   }
   connect(room);
@@ -696,21 +816,20 @@ function handle(m) {
     case "phone_sim": {
       const url = `${location.origin}${m.url}`;
       $("pinBox").hidden = false;
-      $("pinBox").innerHTML = `📱 Open this on another phone or computer. It works once, for 30 minutes, in
-        ${esc(langLabel(m.lang))}:<div class="linkrow" style="margin-top:8px"><input readonly value="${esc(url)}"
-        style="background:#f2f1ff;color:var(--ink);border:1px solid var(--line)">
+      $("pinBox").innerHTML = `Open this on another phone or computer. It works once, for 30 minutes, in
+        ${esc(langLabel(m.lang))}:<div class="linkrow" style="margin-top:8px"><input readonly value="${esc(url)}">
         <a class="ghost wa" href="${esc(url)}" target="_blank" rel="noopener">Open</a></div>`;
       break;
     }
     case "dialing":
       $("pinBox").hidden = false;
-      $("pinBox").innerHTML = `📞 Calling <b>${esc(m.number)}</b>… When they pick up they join this call.`;
+      $("pinBox").innerHTML = `Calling <b>${esc(m.number)}</b>… When they pick up they join this call.`;
       break;
     case "documents_pending": break;
     case "documents":
       // Open only for whoever asked; don't cover the other person's call.
       if (wantDocs || !$("sheetBg").hidden) { wantDocs = false; showDocuments(m); }
-      else { docs = m; toast("📋 Call records are ready: tap Records to see them", 5000); }
+      else { docs = m; toast("Call records are ready: tap Records to see them", 5000); }
       break;
     case "peer":
       people[m.person.slot] = m.person;
@@ -723,29 +842,29 @@ function handle(m) {
     case "speaking":
       if (m.slot !== mySlot) {
         $("themAva").classList.toggle("talking", m.on);
-        $("themState").textContent = m.on ? "🗣️ Speaking…" : "🧠 Translating…";
+        $("themState").textContent = m.on ? "Speaking…" : "Translating…";
       }
       break;
     case "heard": upsertTurn({ id: m.id, slot: m.slot, original: m.original, src: m.src, pending: true }); break;
     case "turn":
       upsertTurn(m); docs = null;
       if (m.emergency) $("emergency").hidden = false;
-      if (m.status === "held" && m.slot !== mySlot) $("themState").textContent = "💊 Checking before you hear it…";
+      if (m.status === "held" && m.slot !== mySlot) $("themState").textContent = "Checking before you hear it…";
       break;
     case "tts":
       if (m.text_only) {
-        $("themState").textContent = "📝 Read the translation on screen";
+        $("themState").textContent = "Read the translation on screen";
         if (!textOnlyShown) { textOnlyShown = true; toast(`There's no voice for ${me.lang} yet: translations appear on screen.`, 6000); }
         break;
       }
       if (m.id === "repeat") break;
-      if (m.on) $("themState").textContent = m.cloned ? "🔊 Speaking to you in your language" : "🔊 Speaking to you";
-      else setTimeout(() => ($("themState").textContent = "🎙️ Listening"), Math.max(0, (nextTrans - ctx.currentTime) * 1000));
+      if (m.on) $("themState").textContent = m.cloned ? "Speaking to you in your language" : "Speaking to you";
+      else setTimeout(() => ($("themState").textContent = "Listening"), Math.max(0, (nextTrans - ctx.currentTime) * 1000));
       break;
     case "metrics": showMetrics(m); break;
     case "voice":
       if (people[m.slot]) people[m.slot].cloned = true;
-      if (m.slot === mySlot) toast("🧬 Your voice is ready: they now hear you in your own voice");
+      if (m.slot === mySlot) toast("Your voice is ready: they now hear you in your own voice");
       renderPeople();
       break;
     case "notice": toast(m.text, 5000); break;
@@ -758,21 +877,21 @@ function renderPeople() {
   const mine = people[mySlot];
   $("meCloned").hidden = !(mine && mine.cloned);
   const tags = (p) => (p.role === "doctor" || p.role === "patient" ? ` · ${p.role}` : "") +
-    (p.kind === "phone" ? " · 📞 on the phone" : "") + (p.voice_out === false ? " · 📝 text only" : "");
+    (p.kind === "phone" ? " · on the phone" : "") + (p.voice_out === false ? " · text only" : "");
   if (mine) $("meLang").textContent = langLabel(mine.lang) + tags(mine);
   if (them) {
     $("themName").textContent = them.name; $("themAva").textContent = initials(them.name);
     $("themLang").textContent = langLabel(them.lang) + tags(them); $("themCloned").hidden = !them.cloned;
     $("pinBox").hidden = true;
-    if (/Waiting|Not joined/.test($("themState").textContent)) $("themState").textContent = "🎙️ Listening";
+    if (/Waiting|Not joined/.test($("themState").textContent)) $("themState").textContent = "Listening";
     $("waiting").hidden = true;
-    $("liveChip").textContent = "Live";
+    $("liveChip").textContent = "Live"; $("liveChip").classList.add("live");
     if (!startedAt) { startedAt = Date.now(); timerId = setInterval(tick, 1000); }
   } else {
     $("themName").textContent = "Waiting…"; $("themAva").textContent = "…"; $("themCloned").hidden = true;
-    $("themLang").textContent = "Not joined yet"; $("themState").textContent = "⏳ Waiting to join";
+    $("themLang").textContent = "Not joined yet"; $("themState").textContent = "Waiting to join";
     $("waiting").hidden = false;
-    $("liveChip").textContent = "Waiting";
+    $("liveChip").textContent = "Waiting"; $("liveChip").classList.remove("live");
     if ($("phonePanel").hidden) {
       // Real phone calls need Twilio; the simulated phone works everywhere, over the same audio path.
       $("phonePanel").hidden = false;
@@ -791,7 +910,7 @@ function applySettings(m) {
 $("confirmDoses").onchange = () => ws.send(JSON.stringify({ type: "settings", confirm_doses: $("confirmDoses").checked }));
 $("voiceConsent").onchange = () => {
   ws.send(JSON.stringify({ type: "settings", voice_consent: $("voiceConsent").checked }));
-  if ($("voiceConsent").checked) toast("🧬 After the call, the patient's medicine instructions will be read out in your voice");
+  if ($("voiceConsent").checked) toast("After the call, the patient's medicine instructions will be read out in your voice");
 };
 
 // ---------- phone ----------
@@ -814,17 +933,17 @@ function showConfirm() {
   const them = people[mySlot === "a" ? "b" : "a"];
   card.hidden = false;
   card.innerHTML = `
-    <h3>${dose ? "💊 Check this before it's spoken" : "🤔 The translation may be wrong"}</h3>
+    <h3>${dose ? ICON.shield + "Check this before it's spoken" : ICON.alert + "The translation may be wrong"}</h3>
     <div class="sub" style="margin:0">${dose
       ? `${esc(them?.name || "They")} will hear the translation once you tap Send.`
       : c.unclear ? "Part of what you said wasn't clear. Check it, or say it again." : "The check found a difference between what you said and the translation."}</div>
     <div class="lbl">You said</div><div class="rb">${esc(t?.original || "")}</div>
     ${c.readback ? `<div class="lbl">The translation means (read back)</div><div class="rb">${esc(c.readback)}</div>` : ""}
-    ${(c.facts || []).length ? `<div class="facts">${c.facts.map((f) => `<span class="fact">⚠️ ${esc(f)}</span>`).join("")}</div>` : ""}
-    ${(c.issues || []).length ? `<ul class="issues">${c.issues.map((i) => `<li>⚠️ ${esc(i)}</li>`).join("")}</ul>` : ""}
+    ${(c.facts || []).length ? `<div class="facts">${c.facts.map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>` : ""}
+    ${(c.issues || []).length ? `<ul class="issues">${c.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
     <div class="btns">
-      <button class="yes" id="cfYes">✅ Correct, send it</button>
-      <button class="no" id="cfNo">🔁 Cancel, I'll say it again</button>
+      <button class="yes" id="cfYes">${ICON.check} Correct, send it</button>
+      <button class="no" id="cfNo">Say it again</button>
     </div>`;
   const answer = (ok) => {
     ws.send(JSON.stringify({ type: "confirm", id: c.id, ok }));
@@ -854,19 +973,19 @@ function upsertTurn(t) {
   }
   const mine = turn.slot === mySlot;
   const who = people[turn.slot]?.name || (mine ? "You" : "Them");
-  const lat = turn.metrics?.total ? `<span class="lat">⚡ ${turn.metrics.total.toFixed(1)}s</span>` : "";
-  const facts = (turn.facts || []).length ? `<div class="facts">${turn.facts.map((f) => `<span class="fact">⚠️ ${esc(f)}</span>`).join("")}</div>` : "";
+  const lat = turn.metrics?.total ? `<span class="lat" title="From the pause to hearing the translation">${turn.metrics.total.toFixed(1)} s</span>` : "";
+  const facts = (turn.facts || []).length ? `<div class="facts">${turn.facts.map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>` : "";
   const actions = (turn.actions || []).length ? `<div class="actions">${turn.actions.map((a) =>
     `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`).join("")}</div>` : "";
-  const en = turn.english && turn.src !== "English" && turn.tgt !== "English" ? `<div class="en" data-en>🇬🇧 ${esc(turn.english)}</div>` : "";
+  const en = turn.english && turn.src !== "English" && turn.tgt !== "English" ? `<div class="en" data-en><span class="en-tag">EN</span>${esc(turn.english)}</div>` : "";
   const pending = turn.pending ? `<div class="pending"><i></i><i></i><i></i></div>` : "";
   const st = turn.status;
-  const check = turn.confirmed ? `<span class="ok">✓ confirmed by ${mine ? "you" : esc(who)}</span>`
-    : turn.checked ? `<span class="ok" title="Translated back and compared with what was said">✓ checked</span>` : "";
-  const textOnly = turn.voice_out === false && turn.translated ? `<span class="warn">📝 text only</span>` : "";
-  const status = st === "held" ? `<div class="status">${mine ? "⏸ Waiting for your OK below" : "⏳ Being checked before it's spoken…"}</div>`
-    : st === "cancelled" ? `<div class="status">${turn.cancelReason === "unsure" ? "✋ Not passed on: it may have been misheard, so they were asked to repeat it"
-      : "✋ Cancelled by the speaker: not passed on"}</div>` : "";
+  const check = turn.confirmed ? `<span class="ok">${ICON.check} Confirmed by ${mine ? "you" : esc(who)}</span>`
+    : turn.checked ? `<span class="ok" title="Translated back and compared with what was said">${ICON.check} Checked</span>` : "";
+  const textOnly = turn.voice_out === false && turn.translated ? `<span class="warn">Text only</span>` : "";
+  const status = st === "held" ? `<div class="status">${mine ? "Waiting for your OK below" : "Being checked before it's spoken…"}</div>`
+    : st === "cancelled" ? `<div class="status">${turn.cancelReason === "unsure" ? "Not passed on: it may have been misheard, so they were asked to repeat it"
+      : "Cancelled by the speaker: not passed on"}</div>` : "";
   el.className = `bubble ${mine ? "mine" : "them"} ${st === "held" ? "held" : st === "cancelled" ? "cancelled" : ""}`;
   if (mine) {
     el.innerHTML = `<div class="meta"><b>You</b> · ${esc(turn.src)} ${lat} ${check}</div>
@@ -904,7 +1023,7 @@ $("showEn").onchange = applyEnglish;
 // ---------- controls ----------
 $("muteBtn").onclick = () => {
   muted = !muted; $("muteBtn").classList.toggle("off", muted);
-  $("muteBtn").querySelector(".round").textContent = muted ? "🔇" : "🎙️";
+  $("muteBtn").querySelector(".round").innerHTML = muted ? ICON.micOff : ICON.mic;
   $("muteBtn").lastElementChild.textContent = muted ? "Unmute" : "Mute";
 };
 $("origBtn").onclick = () => {
@@ -913,7 +1032,7 @@ $("origBtn").onclick = () => {
 };
 $("phonesBtn").onclick = () => {
   earphones = !earphones; $("phonesBtn").classList.toggle("off", !earphones);
-  toast(earphones ? "🎧 Earphones on: your mic stays open while translations play" : "Mic pauses while translations play");
+  toast(earphones ? "Earphones on: your mic stays open while translations play" : "Mic pauses while translations play");
 };
 $("summaryBtn").onclick = () => {
   if (!turns.some((t) => t.translated && t.status !== "cancelled")) return toast("Say something first: the summary covers what was said.");
@@ -1025,29 +1144,29 @@ function renderPrescription(rx, doctorVoice) {
   const doctor = Object.values(people).find((p) => p.role === "doctor");
   const card = (m) => {
     const parts = [m.times_per_day ? `${m.times_per_day}× a day` : "", m.when, m.food, m.days ? `for ${m.days} days` : ""].filter(Boolean);
-    return `<div class="med"><div class="pill">💊</div><div><b>${esc(m.name)}</b> ${esc(m.dose)}
+    return `<div class="med"><div class="pill">${ICON.pill}</div><div><b>${esc(m.name)}</b> ${esc(m.dose)}
       <div class="how">${esc(parts.join(" · ") || "Timing not said: ask the doctor")}${m.notes ? `<br>${esc(m.notes)}` : ""}</div></div></div>`;
   };
   const remindable = meds.filter((m) => reminderTimes(m));
   const voice = VOICE[rx.patient_lang];
   box.innerHTML = `
     ${meds.map(card).join("")}
-    ${(rx.warnings || []).length ? `<div class="warnbox"><b>⚠️ Warnings</b><ul>${rx.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
-    ${rx.follow_up ? `<div class="med"><div class="pill">📅</div><div><b>Follow-up</b><div class="how">${esc(rx.follow_up)}</div></div></div>` : ""}
+    ${(rx.warnings || []).length ? `<div class="warnbox"><b>Warnings</b><ul>${rx.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+    ${rx.follow_up ? `<div class="med"><div class="pill">${ICON.calendar}</div><div><b>Follow-up</b><div class="how">${esc(rx.follow_up)}</div></div></div>` : ""}
     ${rx.patient_text ? `<div class="lbl" style="font-size:.72rem;font-weight:800;color:var(--muted);margin-top:14px;text-transform:uppercase;letter-spacing:.06em">
       For the patient, in ${esc(rx.patient_lang)}</div><div class="patient-text">${esc(rx.patient_text)}</div>` : ""}
     ${rx.patient_text && voice ? `<div class="voice-row">
       <audio controls preload="none" src="/api/rooms/${currentRoom()}/voice-note"></audio>
-      <button class="btn green" id="shareVoice">📲 Send voice note</button></div>
-      <div class="sub">${doctorVoice ? `🧬 Read out in ${esc(doctor?.name || "the doctor")}'s own voice, with their consent.` :
+      <button class="btn green" id="shareVoice">Send voice note</button></div>
+      <div class="sub">${doctorVoice ? `Read out in ${esc(doctor?.name || "the doctor")}'s own voice, with their consent.` :
         "Read out in a standard voice. The doctor can turn on “Use my voice” during the call to send it in theirs."}
       A voice note helps patients who can't read.</div>` : ""}
     <div class="row" style="margin-top:14px">
-      ${remindable.length ? `<button class="btn dark" id="icsBtn">⏰ Add medicine reminders</button>` : ""}
+      ${remindable.length ? `<button class="btn dark" id="icsBtn">${ICON.calendar} Add medicine reminders</button>` : ""}
       <a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(
         "Medicines from today's consultation\n\n" + meds.map((m) => `💊 ${m.name} ${m.dose} · ${[m.times_per_day ? m.times_per_day + "× a day" : "", m.when, m.food, m.days ? m.days + " days" : ""].filter(Boolean).join(" · ")}`).join("\n")
         + (rx.warnings?.length ? `\n\n⚠️ ${rx.warnings.join("\n⚠️ ")}` : "") + (rx.follow_up ? `\n\n📅 ${rx.follow_up}` : "")
-        + (rx.patient_text ? `\n\n${rx.patient_text}` : ""))}">📲 Send list on WhatsApp</a>
+        + (rx.patient_text ? `\n\n${rx.patient_text}` : ""))}">Send list on WhatsApp</a>
     </div>
     ${remindable.length ? `<div class="sub">Reminders go into the phone's calendar, at the times the doctor said
       ${meds.some((m) => !m.days) ? "(for 7 days where no duration was given)" : ""}.</div>` : ""}`;
