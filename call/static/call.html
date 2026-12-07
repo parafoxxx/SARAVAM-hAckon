@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ek Awaaz Call · Talk to a doctor in your language</title>
+<meta name="description" content="A live call between two people who don't share a language. You speak yours, they hear theirs, in your own voice.">
+<meta name="theme-color" content="#1b1640">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗣️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #ff7a1a; --saffron-2: #ff9a4d; --indigo: #4f46e5; --indigo-2: #7c74ff;
+    --night: #1b1640; --night-2: #2a2363;
+    --ink: #17152b; --muted: #6b6a7d; --line: #ebe9f2; --bg: #f7f6fb; --card: #fff;
+    --ok: #12805c; --ok-soft: #e6f7f0; --alert: #c0281b; --alert-soft: #fff0ee;
+    --radius: 20px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Plus Jakarta Sans', 'Noto Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .native, .msg, .orig { font-family: 'Noto Sans', 'Plus Jakarta Sans', system-ui, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- start / join ---------- */
+  .lobby { min-height: 100%; display: grid; place-items: center; padding: 24px 16px;
+    background: radial-gradient(1200px 600px at 10% -10%, #ffe3cf 0, transparent 60%),
+                radial-gradient(900px 600px at 110% 110%, #dedcff 0, transparent 60%), var(--bg); }
+  .lobby-card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 28px; padding: 28px 24px; box-shadow: 0 20px 60px -30px rgba(40, 30, 110, .35); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.3px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--saffron), var(--indigo)); font-size: 1.1rem; }
+  .lobby h1 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.8px; margin: 22px 0 8px; }
+  .grad { background: linear-gradient(90deg, var(--saffron), var(--indigo)); -webkit-background-clip: text;
+    background-clip: text; -webkit-text-fill-color: transparent; }
+  .lede { color: var(--muted); margin: 0 0 22px; line-height: 1.5; }
+  .invite-from { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: 16px;
+    padding: 12px 14px; margin-bottom: 18px; }
+  label.field { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin: 14px 0 6px;
+    text-transform: uppercase; letter-spacing: .06em; }
+  input[type=text], select { width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; border-radius: 14px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); outline: none; }
+  input[type=text]:focus, select:focus { border-color: var(--indigo-2); box-shadow: 0 0 0 4px #eceaff; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 14px;
+    font-size: .9rem; color: var(--ink); }
+  .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .primary { width: 100%; margin-top: 22px; border: 0; border-radius: 16px; padding: 16px; font-weight: 700;
+    font-size: 1.05rem; color: #fff; background: linear-gradient(135deg, var(--saffron-2), var(--saffron));
+    box-shadow: 0 10px 24px -12px var(--saffron); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .primary:disabled { opacity: .6; cursor: wait; }
+  .fine { color: var(--muted); font-size: .8rem; text-align: center; margin: 14px 0 0; line-height: 1.5; }
+  .err { color: var(--alert); font-size: .9rem; margin-top: 12px; }
+
+  /* ---------- call ---------- */
+  .call { display: grid; grid-template-rows: auto 1fr auto; height: 100%; max-width: 1100px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+  .chip { font-size: .78rem; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: #fff;
+    border: 1px solid var(--line); white-space: nowrap; }
+  .chip.live { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+  .chip.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; margin-right: 6px; vertical-align: 1px; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .spacer { flex: 1; }
+
+  .body { overflow: hidden; display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 0 16px 12px; min-height: 0; }
+  @media (max-width: 860px) { .body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
+
+  .stage { background: linear-gradient(160deg, var(--night-2), var(--night)); color: #fff; border-radius: 26px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; }
+  .stage::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(255,122,26,.22), transparent 70%); pointer-events: none; }
+  .tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 20px;
+    padding: 16px; display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .ava { --lvl: 0; position: relative; width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid;
+    place-items: center; font-weight: 800; font-size: 1.35rem; color: #fff; }
+  .ava.me { background: linear-gradient(135deg, var(--saffron-2), var(--saffron)); }
+  .ava.them { background: linear-gradient(135deg, var(--indigo-2), var(--indigo)); }
+  .ava::before { content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.85); opacity: 0; transform: scale(.92); transition: opacity .2s, transform .2s; }
+  .ava.talking::before { opacity: 1; transform: scale(calc(1 + var(--lvl) * .12)); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { border-color: rgba(255,255,255,.35); } }
+  .tile .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .lg { font-size: .85rem; opacity: .75; }
+  .tile .state { font-size: .78rem; margin-top: 6px; display: inline-flex; gap: 6px; align-items: center;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+  .badge { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(18,128,92,.25);
+    color: #8ff0c9; margin-left: 4px; }
+  .who-block { min-width: 0; }
+
+  .waiting { background: rgba(255,255,255,.07); border: 1px dashed rgba(255,255,255,.25); border-radius: 18px; padding: 16px; }
+  .waiting h3 { margin: 0 0 4px; font-size: 1rem; }
+  .waiting p { margin: 0 0 12px; font-size: .88rem; opacity: .8; }
+  .linkrow { display: flex; gap: 8px; }
+  .linkrow input { flex: 1; min-width: 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+    color: #fff; padding: 10px 12px; font-size: .85rem; border-radius: 12px; }
+  .ghost { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: #fff; border-radius: 12px;
+    padding: 10px 12px; font-size: .85rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .wa { background: #1fa855; border-color: #1fa855; }
+
+  .pipeline { font-size: .8rem; opacity: .85; display: grid; gap: 6px; margin-top: auto; }
+  .pipeline .row { display: flex; justify-content: space-between; }
+  .pipeline b { font-variant-numeric: tabular-nums; }
+  .hint { font-size: .8rem; background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 12px; line-height: 1.45; }
+
+  .feed { background: var(--card); border: 1px solid var(--line); border-radius: 26px; display: flex;
+    flex-direction: column; min-height: 0; }
+  .feed-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .feed-head h2 { font-size: 1rem; margin: 0; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); cursor: pointer; }
+  .switch input { accent-color: var(--indigo); }
+  .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 340px; line-height: 1.5; }
+  .empty .big { font-size: 2.4rem; }
+  .bubble { max-width: 82%; border-radius: 20px; padding: 12px 15px; position: relative; animation: rise .25s ease-out; }
+  @keyframes rise { from { transform: translateY(6px); opacity: 0; } }
+  .bubble.them { align-self: flex-start; background: #f2f1ff; border-top-left-radius: 6px; }
+  .bubble.mine { align-self: flex-end; background: #fff4ec; border-top-right-radius: 6px; }
+  .bubble .meta { font-size: .72rem; color: var(--muted); display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .bubble .msg { font-size: 1.18rem; font-weight: 600; line-height: 1.4; }
+  .bubble.mine .msg { font-size: 1.02rem; font-weight: 500; }
+  .bubble .orig { font-size: .86rem; color: var(--muted); margin-top: 6px; }
+  .bubble .en { font-size: .84rem; color: #4b4a63; font-style: italic; margin-top: 6px; }
+  .bubble .pending { display: inline-flex; gap: 4px; margin-top: 6px; }
+  .bubble .pending i { width: 6px; height: 6px; border-radius: 50%; background: var(--indigo-2); animation: dot 1s infinite; }
+  .bubble .pending i:nth-child(2) { animation-delay: .15s; } .bubble .pending i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 50% { opacity: .2; transform: translateY(-2px); } }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .fact { font-size: .78rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--alert-soft);
+    color: var(--alert); border: 1px solid #ffd0ca; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .actions a { font-size: .8rem; font-weight: 600; padding: 6px 10px; border-radius: 10px; background: #fff;
+    border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .lat { font-size: .7rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 2px 7px; }
+  .sys { align-self: center; font-size: .8rem; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 6px 12px; }
+  .emergency { margin: 12px 18px 0; background: var(--alert); color: #fff; border-radius: 16px; padding: 12px 14px;
+    display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .emergency a { margin-left: auto; color: var(--alert); background: #fff; border-radius: 10px; padding: 8px 12px;
+    text-decoration: none; font-weight: 800; white-space: nowrap; }
+
+  .controls { display: flex; justify-content: center; gap: 12px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink);
+    font-size: .74rem; font-weight: 600; min-width: 64px; }
+  .ctl .round { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;
+    background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px -8px rgba(0,0,0,.25); transition: background .15s; }
+  .ctl.off .round { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ctl.end .round { background: var(--alert); color: #fff; border-color: var(--alert); }
+
+  .sheet-bg { position: fixed; inset: 0; background: rgba(20, 16, 50, .45); display: grid; place-items: end center; z-index: 10; }
+  @media (min-width: 700px) { .sheet-bg { place-items: center; } }
+  .sheet { width: 100%; max-width: 620px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 22px; }
+  @media (min-width: 700px) { .sheet { border-radius: 26px; } }
+  .sheet h2 { margin: 0 0 6px; }
+  .summary { white-space: pre-wrap; line-height: 1.55; font-family: 'Noto Sans', sans-serif; background: var(--bg);
+    border-radius: 16px; padding: 14px 16px; margin: 14px 0; font-size: .95rem; }
+  .sheet .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 16px; font-weight: 700;
+    color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+  .btn.green { background: #1fa855; border-color: #1fa855; color: #fff; }
+  .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .toast { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: .88rem; z-index: 20; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); }
+  @media (max-width: 860px) {
+    .topbar { padding: 10px 12px; } .brand-name { display: none; }
+    .body { padding: 0 10px 8px; gap: 10px; }
+    .stage { padding: 10px; gap: 8px; border-radius: 20px; }
+    .tiles { gap: 8px; }
+    .tile { padding: 10px; gap: 10px; border-radius: 16px; }
+    .ava { width: 42px; height: 42px; font-size: 1rem; }
+    .tile .nm { font-size: .9rem; } .tile .lg { font-size: .75rem; }
+    .tile .state { font-size: .7rem; margin-top: 4px; padding: 3px 8px; }
+    .badge .bt { display: none; }
+    .hint { font-size: .74rem; padding: 8px 10px; }
+    body.started #howHint { display: none; }
+    .pipeline .row:not(:last-child) { display: none; }
+    .feed { border-radius: 20px; } .feed-head { padding: 10px 14px; } .msgs { padding: 12px; }
+    .bubble { max-width: 92%; } .bubble .msg { font-size: 1.08rem; }
+    .controls { gap: 2px; padding-top: 8px; flex-wrap: nowrap; }
+    .ctl { min-width: 0; flex: 1; font-size: .68rem; } .ctl .round { width: 48px; height: 48px; font-size: 1.15rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Start a call -->
+<section class="lobby" id="start" hidden>
+  <div class="lobby-card">
+    <div class="brand"><span class="brand-mark">🗣️</span> Ek Awaaz <span class="chip" style="margin-left:auto">Call</span></div>
+    <h1>Talk to a doctor <span class="grad">in your own language.</span></h1>
+    <p class="lede">You speak yours, they hear theirs, in your own voice. Start a call and send the link to the other person.</p>
+    <form id="startForm">
+      <label class="field" for="sName">Your name</label>
+      <input type="text" id="sName" placeholder="e.g. Ravi" maxlength="40" autocomplete="name">
+      <label class="field" for="sLang">You speak</label>
+      <select id="sLang"></select>
+      <label class="field">The call is about</label>
+      <div class="seg" id="sScenario"></div>
+      <label class="field">Your voice</label>
+      <div class="seg" id="sVoice"></div>
+      <button class="primary" id="startBtn" type="submit">📞 Start call</button>
+      <div class="err" id="startErr"></div>
+      <p class="fine">Your translations are spoken in a copy of your own voice, made from your first few sentences.
+        Nothing is recorded or stored after the call ends.</p>
+    </form>
+  </div>
+</section>
+
+<!-- Join by link -->
+<section class="lobby" id="join" hidden>
+  <div class="lobby-card">
+    <div class="brand"><span class="brand-mark">🗣️</span> Ek Awaaz <span class="chip" style="margin-left:auto">Call</span></div>
+    <h1>You're invited to a <span class="grad">translated call.</span></h1>
+    <div class="invite-from" id="inviteFrom" hidden></div>
+    <form id="joinForm">
+      <label class="field" for="jName">Your name</label>
+      <input type="text" id="jName" placeholder="e.g. Dr. Meena" maxlength="40" autocomplete="name">
+      <label class="field" for="jLang">You speak</label>
+      <select id="jLang"></select>
+      <label class="field">Your voice</label>
+      <div class="seg" id="jVoice"></div>
+      <button class="primary" id="joinBtn" type="submit">📞 Join call</button>
+      <div class="err" id="joinErr"></div>
+      <p class="fine">Allow the microphone when asked. Just talk normally: when you pause, the other person hears
+        you in their language.</p>
+    </form>
+  </div>
+</section>
+
+<!-- In call -->
+<section class="call" id="call" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🗣️</span><span class="brand-name">Ek Awaaz</span></div>
+    <span class="chip" id="scenarioChip"></span>
+    <span class="spacer"></span>
+    <span class="chip live" id="liveChip">Connecting…</span>
+    <span class="chip" id="timer">00:00</span>
+  </header>
+
+  <div class="body">
+    <aside class="stage">
+      <div class="tiles">
+        <div class="tile">
+          <div class="ava me" id="meAva">?</div>
+          <div class="who-block">
+            <div class="nm"><span id="meName">You</span> <span class="badge" id="meCloned" hidden>🧬<span class="bt"> voice ready</span></span></div>
+            <div class="lg native" id="meLang"></div>
+            <div class="state" id="meState">🎙️ Mic starting…</div>
+          </div>
+        </div>
+        <div class="tile" id="themTile">
+          <div class="ava them" id="themAva">…</div>
+          <div class="who-block">
+            <div class="nm"><span id="themName">Waiting…</span> <span class="badge" id="themCloned" hidden>🧬<span class="bt"> voice ready</span></span></div>
+            <div class="lg native" id="themLang">Not joined yet</div>
+            <div class="state" id="themState">⏳ Waiting to join</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="waiting" id="waiting" hidden>
+        <h3>Send this link to the other person</h3>
+        <p>They open it on their phone, pick their language, and the call starts.</p>
+        <div class="linkrow">
+          <input id="inviteLink" readonly>
+          <button class="ghost" id="copyBtn">Copy</button>
+          <a class="ghost wa" id="waInvite" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="hint" id="howHint">
+        💬 Talk normally and pause when you finish a sentence. Your mic pauses while a translation plays, so
+        it isn't translated twice. <b>Wearing earphones?</b> Turn on 🎧 below to talk freely.
+      </div>
+
+      <div class="pipeline" id="pipeline" hidden>
+        <div class="row"><span>🎧 Speech recognised</span><b id="pStt">–</b></div>
+        <div class="row"><span>🧠 Translated</span><b id="pTr">–</b></div>
+        <div class="row"><span>🔊 First sound of the translation</span><b id="pVo">–</b></div>
+        <div class="row"><span><b>⚡ Pause → hearing it</b></span><b id="pTot">–</b></div>
+      </div>
+    </aside>
+
+    <main class="feed">
+      <div class="feed-head">
+        <h2>Live transcript</h2>
+        <span class="spacer"></span>
+        <label class="switch"><input type="checkbox" id="showEn" checked> English line</label>
+      </div>
+      <div class="emergency" id="emergency" hidden>🚨 <span>Possible emergency mentioned.</span>
+        <a href="tel:108">Call 108</a></div>
+      <div class="msgs" id="msgs">
+        <div class="empty" id="emptyFeed"><div class="big">🎙️</div>
+          Everything said on the call appears here, in both languages, with doses, dates and warnings
+          highlighted in red.</div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="controls">
+    <button class="ctl" id="muteBtn"><span class="round">🎙️</span><span>Mute</span></button>
+    <button class="ctl" id="origBtn"><span class="round">🗣️</span><span>Their voice</span></button>
+    <button class="ctl" id="phonesBtn"><span class="round">🎧</span><span>Earphones</span></button>
+    <button class="ctl" id="summaryBtn"><span class="round">📝</span><span>Summary</span></button>
+    <button class="ctl end" id="endBtn"><span class="round">📞</span><span>End</span></button>
+  </nav>
+</section>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet">
+    <h2 id="sheetTitle">Call summary</h2>
+    <div class="fine" style="text-align:left;margin:0" id="sheetSub">In both languages. Only what was actually said.</div>
+    <div class="summary" id="summaryText">Writing the summary…</div>
+    <div class="row">
+      <a class="btn green" id="waSummary" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
+      <button class="btn" id="downloadBtn">⬇️ Transcript</button>
+      <span class="spacer"></span>
+      <button class="btn dark" id="sheetClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const NATIVE = { Hindi: "हिन्दी", Tamil: "தமிழ்", Telugu: "తెలుగు", Kannada: "ಕನ್ನಡ", Malayalam: "മലയാളം",
+  Bengali: "বাংলা", Marathi: "मराठी", Gujarati: "ગુજરાતી", Punjabi: "ਪੰਜਾਬੀ", Odia: "ଓଡ଼ିଆ", Assamese: "অসমীয়া",
+  English: "English" };
+const SCENARIOS = { doctor: "🏥 Doctor", general: "💬 General", police: "🚓 Police", bank: "🏦 Bank", rent: "🏠 Renting", market: "🛒 Market" };
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const initials = (n) => (n || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const langLabel = (l) => (NATIVE[l] && NATIVE[l] !== l ? `${l} · ${NATIVE[l]}` : l);
+
+function toast(text, ms = 3200) {
+  const t = $("toast"); t.textContent = text; t.hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.hidden = true), ms);
+}
+
+function seg(el, options, value, onChange) {
+  el.innerHTML = "";
+  for (const [k, label] of Object.entries(options)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.className = k === value ? "on" : "";
+    b.onclick = () => { [...el.children].forEach((c) => (c.className = "")); b.className = "on"; onChange(k); };
+    el.appendChild(b);
+  }
+}
+
+function fillLangs(sel, value) {
+  sel.innerHTML = Object.keys(NATIVE).map((l) => `<option value="${l}">${esc(langLabel(l))}</option>`).join("");
+  sel.value = value;
+}
+
+// ---------- routing ----------
+const roomId = (location.pathname.match(/^\/c\/([\w-]+)/) || [])[1];
+const prefs = JSON.parse(localStorage.getItem("ekawaaz.prefs") || "{}");
+let me = { name: prefs.name || "", lang: prefs.lang || "Hindi", voice: prefs.voice || "male" };
+
+if (!roomId) showStart(); else if (sessionStorage.getItem("ekawaaz.host") === roomId) startCall(); else showJoin();
+
+function showStart() {
+  $("start").hidden = false;
+  $("sName").value = me.name;
+  fillLangs($("sLang"), me.lang);
+  let scenario = "doctor";
+  seg($("sScenario"), SCENARIOS, scenario, (v) => (scenario = v));
+  seg($("sVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
+  $("startForm").onsubmit = async (e) => {
+    e.preventDefault();
+    me.name = $("sName").value.trim() || "Patient"; me.lang = $("sLang").value;
+    $("startBtn").disabled = true;
+    try {
+      const r = await fetch("/api/rooms", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario }) });
+      if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+      const { room } = await r.json();
+      savePrefs();
+      sessionStorage.setItem("ekawaaz.host", room);
+      history.pushState({}, "", `/c/${room}`);
+      await enterCall(room);
+    } catch (err) {
+      $("startErr").textContent = `Couldn't start the call: ${err.message}`;
+      $("startBtn").disabled = false;
+    }
+  };
+}
+
+async function showJoin() {
+  $("join").hidden = false;
+  $("jName").value = me.name;
+  seg($("jVoice"), { male: "👨 Male", female: "👩 Female" }, me.voice, (v) => (me.voice = v));
+  let suggested = me.lang === "Hindi" ? "English" : me.lang;
+  try {
+    const r = await fetch(`/api/rooms/${roomId}`);
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const info = await r.json();
+    const host = info.people[0];
+    if (host) {
+      $("inviteFrom").hidden = false;
+      $("inviteFrom").innerHTML = `<div class="ava me" style="width:44px;height:44px;font-size:1rem">${esc(initials(host.name))}</div>
+        <div><b>${esc(host.name)}</b> is calling you<br><span class="native" style="color:var(--muted);font-size:.9rem">
+        Speaks ${esc(langLabel(host.lang))} · ${esc(SCENARIOS[info.scenario] || "")}</span></div>`;
+      if (suggested === host.lang) suggested = host.lang === "English" ? "Hindi" : "English";
+    }
+    if (info.people.length >= 2) throw new Error("This call already has two people.");
+  } catch (err) {
+    $("joinErr").textContent = err.message || "This call link has expired.";
+    $("joinBtn").disabled = true;
+  }
+  fillLangs($("jLang"), prefs.lang && prefs.lang !== me.lang ? prefs.lang : suggested);
+  $("joinForm").onsubmit = async (e) => {
+    e.preventDefault();
+    me.name = $("jName").value.trim() || "Doctor"; me.lang = $("jLang").value;
+    $("joinBtn").disabled = true;
+    savePrefs();
+    await enterCall(roomId);
+  };
+}
+
+function savePrefs() { localStorage.setItem("ekawaaz.prefs", JSON.stringify(me)); }
+
+function startCall() {
+  // The host refreshed the page: rejoin directly.
+  fillLangs($("sLang"), me.lang);
+  enterCall(roomId);
+}
+
+// ---------- audio ----------
+let ctx, gainTrans, gainOrig, micNode, stream;
+let nextTrans = 0, nextOrig = 0, muted = false, hearOriginal = true, earphones = false;
+const ORIG_VOLUME = 0.35, ORIG_DUCKED = 0.08;
+
+async function startAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  gainTrans = ctx.createGain(); gainTrans.connect(ctx.destination);
+  gainOrig = ctx.createGain(); gainOrig.gain.value = ORIG_VOLUME; gainOrig.connect(ctx.destination);
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  await ctx.audioWorklet.addModule("/static/mic-worklet.js");
+  micNode = new AudioWorkletNode(ctx, "mic-processor");
+  ctx.createMediaStreamSource(stream).connect(micNode);
+  micNode.port.onmessage = ({ data }) => onMic(data.pcm, data.level);
+}
+
+function playing() { return ctx && Math.max(nextTrans, nextOrig) + 0.35 > ctx.currentTime; }
+
+function onMic(buf, level) {
+  // Half-duplex unless on earphones: while sound plays, send silence so the speaker isn't re-translated.
+  const gated = !earphones && playing();
+  const live = !muted && !gated;
+  const out = new Uint8Array(1 + buf.byteLength);
+  if (live) out.set(new Uint8Array(buf), 1);
+  if (ws && ws.readyState === 1) ws.send(out);
+  $("meAva").style.setProperty("--lvl", live ? level : 0);
+  $("meAva").classList.toggle("talking", live && level > 0.12);
+  // Talking over a translation would be lost while the mic is paused, so say so right away.
+  const talkingOver = gated && !muted && level > 0.25;
+  setMeState(muted ? "🔇 Muted" : talkingOver ? "✋ Wait: translation playing" : gated ? "👂 Listening… mic paused" : "🎙️ Mic on");
+  $("meState").style.background = talkingOver ? "rgba(255,122,26,.55)" : "";
+}
+
+let lastMeState = "";
+function setMeState(t) { if (t !== lastMeState) { $("meState").textContent = t; lastMeState = t; } }
+
+function playPcm(kind, data) {
+  const pcm = new Int16Array(data.slice(1));
+  if (!pcm.length) return;
+  const f = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
+  const buf = ctx.createBuffer(1, f.length, 16000);
+  buf.copyToChannel(f, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const now = ctx.currentTime;
+  if (kind === 2) {
+    // Translation: a small lead on the first chunk absorbs network jitter.
+    let t = nextTrans < now + 0.03 ? now + 0.25 : nextTrans;
+    src.connect(gainTrans); src.start(t); nextTrans = t + buf.duration;
+    gainOrig.gain.setTargetAtTime(ORIG_DUCKED, now, 0.05);
+    setTimeout(() => { if (nextTrans <= ctx.currentTime + 0.05) gainOrig.gain.setTargetAtTime(ORIG_VOLUME, ctx.currentTime, 0.2); },
+      (nextTrans - now) * 1000 + 100);
+  } else {
+    if (!hearOriginal) return;
+    let t = nextOrig < now + 0.03 ? now + 0.12 : nextOrig;
+    src.connect(gainOrig); src.start(t); nextOrig = t + buf.duration;
+  }
+}
+
+// ---------- connection ----------
+let ws, mySlot, scenario, people = {}, turns = [], startedAt, timerId, ended = false;
+
+async function enterCall(room) {
+  $("start").hidden = true; $("join").hidden = true; $("call").hidden = false;
+  $("meName").textContent = me.name || "You"; $("meAva").textContent = initials(me.name);
+  $("meLang").textContent = langLabel(me.lang);
+  const link = `${location.origin}/c/${room}`;
+  $("inviteLink").value = link;
+  $("waInvite").href = `https://wa.me/?text=${encodeURIComponent(`Join my Ek Awaaz call. You speak your language, I hear mine: ${link}`)}`;
+  try {
+    await startAudio();
+  } catch (err) {
+    setMeState("⚠️ No microphone");
+    toast("Microphone blocked. Allow it in the browser's site settings, then reload.", 8000);
+  }
+  connect(room);
+}
+
+function connect(room) {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws/${room}`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => ws.send(JSON.stringify({ name: me.name, lang: me.lang, voice: me.voice }));
+  ws.onmessage = (e) => {
+    if (typeof e.data !== "string") {
+      const kind = new Uint8Array(e.data, 0, 1)[0];
+      if (ctx) playPcm(kind, e.data);
+      return;
+    }
+    handle(JSON.parse(e.data));
+  };
+  ws.onclose = () => {
+    if (ended) return;
+    $("liveChip").textContent = "Reconnecting…";
+    setTimeout(() => connect(room), 1500);
+  };
+}
+
+function handle(m) {
+  switch (m.type) {
+    case "joined":
+      mySlot = m.slot; scenario = m.scenario;
+      $("scenarioChip").textContent = SCENARIOS[scenario] || scenario;
+      people = Object.fromEntries(m.people.map((p) => [p.slot, p]));
+      renderPeople();
+      if (m.turns.length && !turns.length) m.turns.forEach((t) => { upsertTurn(t); });
+      break;
+    case "peer":
+      people[m.person.slot] = m.person;
+      if (m.person.slot !== mySlot) toast(`${m.person.name} joined · speaks ${m.person.lang}`);
+      renderPeople();
+      break;
+    case "peer_left":
+      if (m.slot !== mySlot) { sys(`${people[m.slot]?.name || "The other person"} left the call`); delete people[m.slot]; renderPeople(); }
+      break;
+    case "speaking":
+      if (m.slot !== mySlot) {
+        $("themAva").classList.toggle("talking", m.on);
+        $("themState").textContent = m.on ? "🗣️ Speaking…" : "🧠 Translating…";
+      }
+      break;
+    case "heard": upsertTurn({ id: m.id, slot: m.slot, original: m.original, src: m.src, pending: true }); break;
+    case "turn": upsertTurn(m); if (m.emergency) $("emergency").hidden = false; break;
+    case "tts":
+      if (m.on) $("themState").textContent = m.cloned ? "🔊 Speaking to you in your language" : "🔊 Speaking to you";
+      else setTimeout(() => ($("themState").textContent = "🎙️ Listening"), Math.max(0, (nextTrans - ctx.currentTime) * 1000));
+      break;
+    case "metrics": showMetrics(m); break;
+    case "voice":
+      if (people[m.slot]) people[m.slot].cloned = true;
+      if (m.slot === mySlot) toast("🧬 Your voice is ready: they now hear you in your own voice");
+      renderPeople();
+      break;
+    case "summary_pending": openSheet(); break;
+    case "summary": openSheet(m.text); break;
+    case "notice": toast(m.text); break;
+    case "error": ended = true; toast(m.text, 10000); $("liveChip").textContent = "Not connected"; break;
+  }
+}
+
+function renderPeople() {
+  const them = people[mySlot === "a" ? "b" : "a"];
+  const mine = people[mySlot];
+  $("meCloned").hidden = !(mine && mine.cloned);
+  if (them) {
+    $("themName").textContent = them.name; $("themAva").textContent = initials(them.name);
+    $("themLang").textContent = langLabel(them.lang); $("themCloned").hidden = !them.cloned;
+    if (/Waiting|Not joined/.test($("themState").textContent)) $("themState").textContent = "🎙️ Listening";
+    $("waiting").hidden = true;
+    $("liveChip").textContent = "Live";
+    if (!startedAt) { startedAt = Date.now(); timerId = setInterval(tick, 1000); }
+  } else {
+    $("themName").textContent = "Waiting…"; $("themAva").textContent = "…"; $("themCloned").hidden = true;
+    $("themLang").textContent = "Not joined yet"; $("themState").textContent = "⏳ Waiting to join";
+    $("waiting").hidden = false;
+    $("liveChip").textContent = "Waiting";
+  }
+}
+
+function tick() {
+  const s = Math.floor((Date.now() - startedAt) / 1000);
+  $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// ---------- transcript ----------
+function upsertTurn(t) {
+  $("emptyFeed")?.remove();
+  document.body.classList.add("started");
+  let i = turns.findIndex((x) => x.id === t.id);
+  if (i < 0) { turns.push(t); i = turns.length - 1; } else turns[i] = { ...turns[i], ...t, pending: false };
+  const turn = turns[i];
+  let el = document.getElementById(`t-${t.id}`);
+  if (!el) {
+    el = document.createElement("div");
+    el.id = `t-${t.id}`;
+    $("msgs").appendChild(el);
+  }
+  const mine = turn.slot === mySlot;
+  const who = people[turn.slot]?.name || (mine ? "You" : "Them");
+  const lat = turn.metrics?.total ? `<span class="lat">⚡ ${turn.metrics.total.toFixed(1)}s</span>` : "";
+  const facts = (turn.facts || []).length ? `<div class="facts">${turn.facts.map((f) => `<span class="fact">⚠️ ${esc(f)}</span>`).join("")}</div>` : "";
+  const actions = (turn.actions || []).length ? `<div class="actions">${turn.actions.map((a) =>
+    `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`).join("")}</div>` : "";
+  const en = turn.english && turn.src !== "English" && turn.tgt !== "English" ? `<div class="en" data-en>🇬🇧 ${esc(turn.english)}</div>` : "";
+  const pending = turn.pending ? `<div class="pending"><i></i><i></i><i></i></div>` : "";
+  el.className = `bubble ${mine ? "mine" : "them"}`;
+  if (mine) {
+    el.innerHTML = `<div class="meta"><b>You</b> · ${esc(turn.src)} ${lat}</div>
+      <div class="msg">${esc(turn.original)}</div>
+      ${turn.translated ? `<div class="orig">They heard: ${esc(turn.translated)}</div>` : pending}${en}${facts}`;
+  } else {
+    el.innerHTML = `<div class="meta"><b>${esc(who)}</b> · translated from ${esc(turn.src)} ${lat}</div>
+      ${turn.translated ? `<div class="msg">${esc(turn.translated)}</div>` : `<div class="msg" style="opacity:.55">${esc(turn.original)}</div>`}
+      ${turn.translated ? `<div class="orig">${esc(turn.original)}</div>` : pending}${en}${facts}${actions}`;
+  }
+  applyEnglish();
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+
+function showMetrics(m) {
+  const t = turns.find((x) => x.id === m.id);
+  if (t) { t.metrics = m; upsertTurn(t); }
+  $("pipeline").hidden = false;
+  const f = (x) => (x == null ? "–" : `${x.toFixed(1)}s`);
+  $("pStt").textContent = f(m.transcribe); $("pTr").textContent = f(m.translate);
+  $("pVo").textContent = f(m.voice); $("pTot").textContent = f(m.total);
+}
+
+function sys(text) {
+  $("emptyFeed")?.remove();
+  const d = document.createElement("div"); d.className = "sys"; d.textContent = text; $("msgs").appendChild(d);
+}
+
+function applyEnglish() { document.querySelectorAll("[data-en]").forEach((e) => (e.hidden = !$("showEn").checked)); }
+$("showEn").onchange = applyEnglish;
+
+// ---------- controls ----------
+$("muteBtn").onclick = () => {
+  muted = !muted; $("muteBtn").classList.toggle("off", muted);
+  $("muteBtn").querySelector(".round").textContent = muted ? "🔇" : "🎙️";
+  $("muteBtn").lastElementChild.textContent = muted ? "Unmute" : "Mute";
+};
+$("origBtn").onclick = () => {
+  hearOriginal = !hearOriginal; $("origBtn").classList.toggle("off", !hearOriginal);
+  toast(hearOriginal ? "You'll hear their real voice quietly while they talk" : "Only the translation will play");
+};
+$("phonesBtn").onclick = () => {
+  earphones = !earphones; $("phonesBtn").classList.toggle("off", !earphones);
+  toast(earphones ? "🎧 Earphones on: your mic stays open while translations play" : "Mic pauses while translations play");
+};
+$("summaryBtn").onclick = () => {
+  if (!turns.some((t) => t.translated)) return toast("Say something first: the summary covers what was said.");
+  ws.send(JSON.stringify({ type: "summary" })); openSheet();
+};
+$("endBtn").onclick = () => {
+  ended = true;
+  try { ws.close(); } catch {}
+  stream?.getTracks().forEach((t) => t.stop());
+  clearInterval(timerId);
+  $("liveChip").textContent = "Call ended";
+  $("liveChip").classList.remove("live");
+  sessionStorage.removeItem("ekawaaz.host");
+  if (turns.some((t) => t.translated)) { connectForSummary(); } else { location.href = "/"; }
+};
+
+function connectForSummary() {
+  // The call socket is closed, so ask for the summary over a short-lived connection.
+  openSheet();
+  $("sheetTitle").textContent = "Call ended · summary";
+  fetch(`/api/rooms/${roomId || location.pathname.split("/").pop()}/summary`, { method: "POST" })
+    .then((r) => r.json()).then((d) => openSheet(d.summary || d.detail || "Couldn't write the summary."))
+    .catch(() => openSheet("Couldn't write the summary."));
+}
+
+let lastSummary = "";
+function openSheet(text) {
+  $("sheetBg").hidden = false;
+  if (text) lastSummary = text;
+  $("summaryText").textContent = text || "Writing the summary in both languages…";
+  $("waSummary").href = `https://wa.me/?text=${encodeURIComponent(`Ek Awaaz call summary\n\n${lastSummary}`)}`;
+  $("waSummary").hidden = !text;
+}
+$("sheetClose").onclick = () => { $("sheetBg").hidden = true; if (ended) location.href = "/"; };
+
+$("downloadBtn").onclick = () => {
+  const lines = [`Ek Awaaz call · ${new Date().toLocaleString()} · ${SCENARIOS[scenario] || ""}`, ""];
+  for (const t of turns) {
+    lines.push(`${people[t.slot]?.name || t.slot.toUpperCase()} (${t.src}): ${t.original}`);
+    if (t.translated) lines.push(`  → ${t.tgt}: ${t.translated}`);
+    if (t.english && t.src !== "English") lines.push(`  → English: ${t.english}`);
+    if (t.facts?.length) lines.push(`  ⚠️ ${t.facts.join(" · ")}`);
+    lines.push("");
+  }
+  if (lastSummary) lines.push("Summary", lastSummary);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+  a.download = `ek-awaaz-call-${new Date().toISOString().slice(0, 10)}.txt`;
+  a.click();
+};
+
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("inviteLink").value); toast("Link copied"); }
+  catch { $("inviteLink").select(); }
+};
+</script>
+</body>
+</html>

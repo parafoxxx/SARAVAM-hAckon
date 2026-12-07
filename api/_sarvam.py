@@ -57,25 +57,29 @@ def english_reference(c, text, src):
         return ""
 
 
-def translate(c, text, src, tgt, history, scenario="general"):
+def translate(c, text, src, tgt, history, scenario="general", reference=True):
     """Interpretation in two passes: Sarvam-Translate gives a faithful English reference, then
     Sarvam-105B writes the final translation using it plus the conversation context (for gender
     and pronouns). In testing each model alone dropped details the pair keeps.
 
+    reference=False skips the first pass (single-pass baseline for the eval in eval/).
     Returns (translation, key_facts, english, extras) where key_facts are short critical details in tgt."""
-    english = english_reference(c, text, src)
+    english = english_reference(c, text, src) if reference else ""
     if tgt == "English" and english and not history:
         return english, [], english, NO_EXTRAS
     context = "\n".join(f"Person {t['who']} ({t['src']}): {t['original']}" for t in history[-6:])
+    ref_rule = (
+        "An English reference translation is provided to help you get the meaning exactly right: every "
+        "instruction, number, timing and condition in it must appear in your translation. "
+    ) if english else ""
     system = (
         f"You are a live interpreter in {SCENARIOS.get(scenario, SCENARIOS['general'])}. "
         f"Translate the latest {src} message into {tgt} faithfully, the way a native speaker would say it "
-        "aloud. The message is a raw speech transcript and may lack punctuation. An English reference "
-        "translation is provided to help you get the meaning exactly right: every instruction, number, "
-        "timing and condition in it must appear in your translation. Never add or drop anything. Use the "
-        "earlier conversation to get gender and who 'he', 'she', 'it' refer to right.\n"
-        "Work from the original message first (the reference can miss things too): before translating, "
-        "list in English every separate detail it contains, including conditions like before/after food.\n"
+        f"aloud. The message is a raw speech transcript and may lack punctuation. {ref_rule}Never add or "
+        "drop anything. Use the earlier conversation to get gender and who 'he', 'she', 'it' refer to right.\n"
+        f"Work from the original message first{' (the reference can miss things too)' if english else ''}: "
+        "before translating, list in English every separate detail it contains, including conditions like "
+        "before/after food.\n"
         "Also list the critical facts in the message that must not be misunderstood (medicines, doses, "
         "amounts, prices, dates, times, places, warnings), each as a very short phrase in "
         f"{tgt}. Use an empty list if there are none.\n"
@@ -121,7 +125,7 @@ def translate(c, text, src, tgt, history, scenario="general"):
         target_language_code=LANG_CODES[tgt],
         model="sarvam-translate:v1",
     )
-    return res.translated_text, [], english, NO_EXTRAS
+    return res.translated_text, [], english, {**NO_EXTRAS, "fallback": True}
 
 
 COMMANDS = ("summarize", "share", "reset", "table_mode")
@@ -240,14 +244,18 @@ SUMMARY_FOCUS = {
 
 
 def summarize(c, turns, lang_a, lang_b, scenario="general"):
-    convo = "\n".join(f"Person {t['who']}: {t['original']}" for t in turns)
+    # Originals are raw speech transcripts and can garble units: a Tamil "mg" was heard as "மீக்கி", and
+    # summaries written from it said "mcg" (a 1000x dose error) in 2 of 3 runs. The English line has been
+    # through translation with context, so use it whenever there is one.
+    convo = "\n".join(f"Person {t['who']}: {t.get('english') or t['original']}" for t in turns)
     prompt = (
         f"Below is {SCENARIOS.get(scenario, SCENARIOS['general']).split('.')[0]} between two people "
-        "who don't share a language.\n"
+        "who don't share a language, in English.\n"
         "Write a short summary of what was discussed and any decisions, numbers, dates "
         f"or next steps. {SUMMARY_FOCUS.get(scenario, '')} Write it twice: first in {lang_a}, then in {lang_b}. "
         "Use simple words and short bullet points. No preamble. Only include what was actually said: "
-        "never invent medicines, doses or details. Skip any point that was not discussed.\n\n" + convo
+        "never invent medicines, doses or details, and copy every dose and unit exactly as written. "
+        "Skip any point that was not discussed.\n\n" + convo
     )
     res = c.chat.completions(
         model="sarvam-105b-conversations",

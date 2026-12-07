@@ -179,6 +179,21 @@ if not api_key:
     st.stop()
 client = get_client(api_key)
 
+
+def call_url():
+    """Where the live-call server (call/) is deployed. It needs WebSockets, so it runs outside Streamlit."""
+    if os.environ.get("CALL_URL"):
+        return os.environ["CALL_URL"]
+    try:
+        return st.secrets["CALL_URL"]
+    except Exception:
+        return None
+
+
+if call_url():
+    st.link_button("📞 New: start a live call. Talk hands-free, they hear you in their language in about 2 s",
+                   call_url(), type="primary", use_container_width=True)
+
 ss = st.session_state
 ss.setdefault("turns", [])
 ss.setdefault("voices", {})  # person -> (first clip, its transcript), used as the cloning reference

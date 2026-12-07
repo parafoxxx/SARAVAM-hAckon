@@ -1,0 +1,15 @@
+# One-click deploy of the live-call server (call/) on Render: New > Blueprint > pick this repo.
+# Streamlit Cloud and Vercel can't hold the call's WebSocket connections open, so the call runs here.
+services:
+  - type: web
+    name: ek-awaaz-call
+    runtime: python
+    plan: free
+    buildCommand: pip install -r call/requirements.txt
+    startCommand: uvicorn call.server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/languages
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false  # Render asks for the value when you create the service
+      - key: PYTHON_VERSION
+        value: 3.12.8
